@@ -134,3 +134,7 @@ Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its
   - Idea inventory with sources, 3× over-generation, per-question meta, verification, interactive selection page
 - **reviewing-exam-papers**: initial release
   - Leak table, two simulated students, closed-book and scoring checks, concept-repetition and material-distribution tables, print version via `exam-md-to-print-html`
+
+## License
+
+[MIT](LICENSE) © 2026 Laurence Chen
