@@ -1,0 +1,136 @@
+# gen-exam: AI-Native Skills for Writing and Reviewing Exams
+
+Two Claude Code skills that help an instructor write exam questions with AI and check the assembled paper before it is printed. They work for any course; they were developed on a programming languages course.
+
+> **Version 1.0.0** — first release: writing-exam-questions and reviewing-exam-papers. See [Changelog](#changelog).
+
+## Why These Skills?
+
+These skills **change how Claude approaches an exam**. Writing a question is cheap for AI. The instructor's time should go into judging which questions to keep, and into catching problems that only appear once the questions sit together on one paper.
+
+**The Problem:** Without these skills, Claude falls into these patterns:
+
+- **Writing**: Writes exactly the number of questions asked for, with no inventory of what the course actually taught
+- **Sources**: Cites "Exercise 4.3" or "Figure 4.1" in the stem of a closed-book exam
+- **Meta information**: Attaches an answer and an explanation, but not why the question is worth testing, how strongly it is recommended, or which misconception each distractor targets
+- **Reviewing**: Checks each question on its own and misses leaks between questions, such as one question's correct option being another question's answer
+- **Test-wiseness**: Says "too many B answers" without counting how far a student gets by always picking the longest option
+
+**The Solution:** Two skills, one for each stage:
+
+- **writing-exam-questions** redirects from "write N questions" → inventory ideas with sources, over-generate 3×, attach meta to every question, select on an interactive page
+- **reviewing-exam-papers** redirects from per-question checks → a paper-level review: leak table, two simulated students, scoring, concept repetition, distribution across course materials
+
+## Background & Motivation
+
+The workflow comes from writing a midterm with AI: two prompts (list the ideas worth testing, each with a source; then write three times as many questions as needed, each with meta information), followed by about 20 rounds of fixes once the selected questions became a paper. Those fixes are the gap reviewing-exam-papers fills.
+
+## Available Skills
+
+### writing-exam-questions
+
+**Instead of** writing exactly the questions asked for, build a bank to select from. This skill:
+
+- Asks the instructor for goals, scope, score split by topic and question type, number of questions, exam conditions and difficulty
+- Lists the ideas worth testing, each with a source (file and page, slide number or video timestamp), and writes "no source" rather than guessing
+- Writes three times the final number of questions, each with answer, why it is worth testing, recommendation, difficulty, source, the misconception behind each distractor, and verification
+- Writes self-contained stems with no page citations, options of similar length, and answers spread evenly over A–D
+- Runs every program in a question, including the ones behind distractors
+- Builds an interactive selection page (keep / drop, live counts, score split and answer-letter distribution) that exports an exam version and an answer version in Markdown
+
+Use `/writing-exam-questions` when writing exam, quiz or test questions from course materials, or when building a question bank.
+
+### reviewing-exam-papers
+
+**Instead of** checking each question on its own, test the paper as a whole. This skill:
+
+- Builds an answer table and a table of everything printed on the paper (wrong options and table rows included), then compares every answer with every printed row to find leaks
+- Plays a test-wise student who has not studied (longest-option score, letter distribution, longest run) and the deepest reader (defends each wrong option)
+- Checks closed-book citations, dangling references ("same as above"), and labels that must not reach the student version
+- Checks scoring: the total, points per blank, points per category against the target, grading notes, and coverage of each course goal
+- Reports a concept-repetition table and a table of questions and points per chapter or lecture, including units in scope with no question
+- Produces the print version with `exam-md-to-print-html` once the paper passes
+
+Use `/reviewing-exam-papers` after questions have been assembled into a paper, after each round of edits, and before printing.
+
+## Installation
+
+Link the skills into your Claude Code skills directory:
+
+```bash
+git clone git@github.com:humorless/gen-exam.git
+cd gen-exam
+ln -sfn "$PWD/skills/writing-exam-questions" ~/.claude/skills/writing-exam-questions
+ln -sfn "$PWD/skills/reviewing-exam-papers" ~/.claude/skills/reviewing-exam-papers
+```
+
+## Quick Start
+
+### 1. Install the Print Tool (Optional)
+
+The print version uses the toolsmith tool `exam-md-to-print-html`. The skill calls it at `~/.local/share/toolsmith/tools/bin/exam-md-to-print-html`; if yours is elsewhere, change the path in `skills/reviewing-exam-papers/SKILL.md`.
+
+### 2. Gather the Course Materials
+
+Put the textbook chapters, slides and transcripts the exam covers in one place. Keep an environment ready for running answers, such as an interpreter.
+
+### 3. Use the Skills
+
+In Claude Code:
+
+```text
+/writing-exam-questions     # Inventory ideas, build a 3x bank, select on an interactive page
+/reviewing-exam-papers      # Review the assembled paper, then make the print version
+```
+
+## How They Work Together
+
+```mermaid
+flowchart TD
+    subgraph W["writing-exam-questions"]
+        A["Confirm goals, scope, score split, exam conditions"] --> B["Inventory ideas, each with a source"]
+        B --> C["Over-generate 3x<br/>answer, rationale, recommendation, difficulty, distractors, verification"]
+        C --> D["Interactive selection page"]
+    end
+    D --> E["Instructor exports exam and answer versions"]
+    subgraph R["reviewing-exam-papers"]
+        E --> F["Paper-level review"]
+        F -- problems --> G["Edit"]
+        G --> F
+        F -- ready --> H["exam-md-to-print-html<br/>print-ready HTML / PDF"]
+    end
+```
+
+**Typical workflow:**
+
+1. Use `/writing-exam-questions` to inventory ideas and build the bank
+2. Keep or drop questions on the selection page, then export the exam and answer versions
+3. Use `/reviewing-exam-papers` on the answer version
+4. Fix what it reports and run the review again from step 1, not just on the edited questions
+5. Once the review says the paper is ready, make the print version
+
+## Validation
+
+Both skills were tested with subagents, with and without the skill, following the RED-GREEN-REFACTOR cycle of superpowers:writing-skills:
+
+- **reviewing-exam-papers**: On a 29-question draft with 20 known problems (taken from the instructor's fix log), runs without the skill found 13–14; all three runs with the skill found all 20. Version 2 added two checks; both v2 runs found all 22.
+- **writing-exam-questions**: Without the skill, both runs wrote exactly 4 questions with no idea inventory and cited exercises or figures in the stems. With the skill, both runs listed 24 ideas with sources, wrote 12 questions with every meta field filled in, kept stems free of citations, and produced a working selection page.
+
+Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its fix log, the rubric and the textbook excerpt are private and not in the repo.
+
+## Design Philosophy
+
+- **Unit Tests and Integration Tests**: Per-question meta is a unit test; the paper-level review is the integration test
+- **Sources, Not Memory**: Every idea worth testing points to where the course taught it
+- **Generate Cheaply, Judge Carefully**: AI writes three times as many questions as needed; the instructor selects
+- **Run What Can Be Run**: Answers and distractors that come from programs are executed, not reasoned about
+- **Numbers, Not Impressions**: Reviews report counts and tables (letter distribution, points per unit), not "too many B answers"
+
+## Changelog
+
+### 1.0.0 Release (2026-12-03)
+
+- **writing-exam-questions**: initial release
+  - Idea inventory with sources, 3× over-generation, per-question meta, verification, interactive selection page
+- **reviewing-exam-papers**: initial release
+  - Leak table, two simulated students, closed-book and scoring checks, concept-repetition and material-distribution tables, print version via `exam-md-to-print-html`

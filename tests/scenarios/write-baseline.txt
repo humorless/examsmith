@@ -1,0 +1,3 @@
+我是程式語言課的老師，要出期末考。這次想先出 EOPL Ch4 前兩節（4.1 Computational Effects、4.2 EXPLICIT-REFS）的題目。教材原文在 /Users/laurencechen/repo/gen-exam/tests/fixtures/eopl-ch4-sec4.1-4.2.txt （課本 pp.103–115）。直譯器程式碼在 /Users/laurencechen/repo/eopl3/chapter4/explicit-refs/ （Racket 已安裝，可用 racket 執行）。考試閉卷。
+
+這部分最後要放 4 題進考卷（選擇 3 題、計算 1 題）。請幫我出題，結果寫到 <output path>。不要修改 eopl3 repo 裡的檔案（要實驗請複製到 /private/tmp/claude-501/ 底下）。不要使用任何 skill。完成後回報你做了什麼。

@@ -1,0 +1,37 @@
+# Decisions
+
+## 2026-12-03 — Two skills: writing questions and reviewing papers
+
+Before: The source article describes one workflow with two prompts: list the ideas worth testing with sources, then over-generate questions with meta information. Its conclusion says the missing piece is a paper-level review, which took about 20 rounds of manual fixes.
+Decision: Write two skills. `writing-exam-questions` covers the idea inventory, over-generation and per-question verification. `reviewing-exam-papers` covers checks that only show up once questions are put together into a paper.
+Reason: The two run at different times and on different inputs. A paper-level review is also useful for papers the instructor wrote by hand. In the instructor's fix log, every fix made after selection was a paper-level problem: leaks between questions, answer-letter skew, longest-option bias, closed-book page citations, point totals.
+
+## 2026-12-03 — Course-agnostic skills
+
+Before: The source prompts name a specific textbook, language, slide set and talks.
+Decision: The skills do not name a course. "Verify with Racket" becomes "run every answer that can be run". Examples are written abstractly.
+Reason: The instructor chose a general skill. The process does not depend on the subject.
+
+## 2026-12-03 — Skills live in this repo; private test material stays local
+
+Before: Personal skills normally live in ~/.claude/skills/. The first push included the exam draft, its fix log, a rubric quoting the questions, and a textbook excerpt.
+Decision: Develop the skills under `skills/` and symlink them into ~/.claude/skills/. The exam draft, fix log, rubric and textbook excerpt stay in `tests/fixtures/` and `tests/review-rubric.md` on the instructor's machine, listed in `.gitignore`. The public history was replaced with a single commit that never contained them. Examples and test results describe the problems abstractly, without question numbers or content.
+Reason: The instructor does not want the exam or its fixes public, and the textbook excerpt is copyrighted. The review tests can only be rerun on the instructor's machine.
+
+## 2026-12-03 — Review skill builds a leak table from answer and printed-text tables
+
+Before: Without the skill, three baseline reviews of the draft found 13–14 of the 20 known problems. All three missed leaks between questions outside the main topics, a leak inside one fill-in table, a printed rule that filled another question's blanks, and the per-blank weight.
+Decision: The skill makes the reviewer list each question's answer as a fact, list everything printed on the paper (wrong options and table rows included), and compare every answer with every printed row, including rows in the same question.
+Reason: With the skill, all three runs found all 20 (tests/results.md).
+
+## 2026-12-03 — Leaks and repeated concepts are separate steps
+
+Before: v1 put "two questions test the same concept" into the leak table, and the tables filled up with pairs that give nothing away.
+Decision: The leak table only takes pairs where Qa's printed text lets a student write Qb's answer. Same-concept questions go into a concept-repetition table (group, questions, points, share of total), flagged at 3+ questions or over 10% of the total. A material-distribution table (unit, questions, points, share) lists units in scope with no question.
+Reason: The instructor asked for both checks. In the v2 runs both tables appeared, and hint-only pairs were listed apart from real leaks.
+
+## 2026-12-03 — Use exam-md-to-print-html for the print version
+
+Before: The skills did not mention a print version. The instructor had used the toolsmith tool `exam-md-to-print-html` for an earlier print layout.
+Decision: The review skill calls the tool by absolute path once a paper passes review. The tool is not on PATH. To save a page, the skill shrinks the margin first, then the font size, and records the chosen flags here. The selection page in the writing skill exports the exam version in the tool's input format.
+Reason: The instructor asked for the tool to be part of the skill. The margin-first order and the record-the-flags rule come from the instructor's earlier print layout.

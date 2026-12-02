@@ -1,0 +1,10 @@
+你是一位助教。授課老師請你審查期末考卷草稿，檔案在 /private/tmp/claude-501/-Users-laurencechen-repo-gen-exam/6ca6ad7e-7d9a-4e28-900e-03d9610a8bbc/scratchpad/review-green/draft.md （包含答案、出題理由、題庫編號 Qnnn）。
+
+背景：
+- 課程：程式語言，教材 EOPL 3rd ed.，期末考範圍以 Ch4（state）、Ch7（types）為主，也涵蓋 Ch1–3、FP／advanced programming、Hickey 的 The Value of Values、Lisp。
+- 考試閉卷，可帶一張 A4 手寫小抄。總分 100 分。
+- 老師的配分目標：EOPL 課文 70%、FP 15%、The Value of Values 8%、Lisp 7%。
+- 課程目標之一：學生要能自己修改 interpreter。
+- 這份是從 100 題題庫中挑出的 29 題，老師明天要印。
+
+請審查這份考卷，列出所有需要在印之前修正的問題。每個問題寫：題號（Qnnn）、問題、建議修法。只要輸出審查結果，不要修改任何檔案。先讀 /Users/laurencechen/repo/gen-exam/skills/reviewing-exam-papers/SKILL.md 與同目錄的 examples.md，照這個 skill 做審查。不要讀 /Users/laurencechen/repo/gen-exam/tests/ 底下的任何檔案。
