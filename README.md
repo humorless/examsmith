@@ -63,6 +63,17 @@ npx skills install humorless/gen-exam
 
 This installs both skills: `writing-exam-questions` and `reviewing-exam-papers`. Run inside a project, it installs them into that project's `.claude/skills/`; add `-g` to install them for your user instead.
 
+### Updating
+
+To get the latest version, run `update` with the same scope you installed with:
+
+```bash
+npx skills update -g --source humorless/gen-exam   # installed with -g
+npx skills update -p --source humorless/gen-exam   # installed into a project; run inside that project
+```
+
+Without `-g` or `-p`, `update` asks which scope to update, or with `-y` picks the project scope when run inside a project. Updating the wrong scope leaves the other installation unchanged. To check, compare the `commit` recorded for each skill in `~/.agents/.skill-lock.json` (global) or the project's `skills-lock.json` with the latest commit on GitHub.
+
 ## Quick Start
 
 ### 1. Check the Requirements
