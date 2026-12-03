@@ -2,7 +2,7 @@
 
 Two Claude Code skills that help an instructor write exam questions with AI and check the assembled paper before it is printed. They work for any course; they were developed on a programming languages course.
 
-> **Version 1.6.0** — the review challenges each stem's criterion, verifies every answer the grading notes give credit to, runs a bundled lint for the mechanical checks, and has a procedure for outside feedback. See [Changelog](#changelog).
+> **Version 1.6.1** — the review challenges each stem's criterion, verifies every answer the grading notes give credit to, runs a bundled lint for the mechanical checks, and has a procedure for outside feedback. See [Changelog](#changelog).
 
 ## Why These Skills?
 
@@ -146,6 +146,10 @@ Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its
 - **Numbers, Not Impressions**: Reviews report counts and tables (letter distribution, points per unit), not "too many B answers"
 
 ## Changelog
+
+### 1.6.1 (2026-12-03)
+
+- **reviewing-exam-papers**: `exam-lint.py` also flags Han characters that are not in Big5, alongside its list of common simplified characters
 
 ### 1.6.0 (2026-12-03)
 

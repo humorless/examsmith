@@ -12,7 +12,9 @@ Checks:
   - longest option: questions whose correct option is (or ties for) the
     longest, and the score of always picking the longest option
   - absolute words in options, and questions where only distractors carry one
-  - simplified Chinese characters in a Traditional Chinese paper
+  - simplified Chinese characters in a Traditional Chinese paper, found two
+    ways: a list of common simplified-only characters, and any Han character
+    that cannot be encoded in Big5 (cp950); each catches what the other misses
   - every "第 N 題" reference, with what question N is now, so a reference
     that survived a renumbering or a swap can be spotted
 """
@@ -36,6 +38,19 @@ SIMPLIFIED = dict(zip(
     "数们这说时对发会个来为与应问题实现将学关动点开经过还进样种类计设认让读写语词错误确选项给结构统总线级约组细终绑编网页显处历变换节简单双杂归递环储态义从达运输检测试验证规则观视图书课讲码执释参资质务际并无闭条树层传调册档维护库圆号两万亿产业东乐么买乱争亏亚优体侦兑军农减击刚创删别剧办劳势区医华协卖卫却厂压县叙吗启员响团园围国圣场坏块坚报声备头夺奋妇妈娱婴孙宝宁审宪宽寻导属岁岛币师带帮广庄庆废异张弹录彻忆怀恶惊惯愿戏战扩扫拟拥择挥损据掷摄敌断旧晓术机杀权极标栈桥梦欢毕气汇汉浏济滚灭灵炼热爱状独电画疗盘离称积稳穷竞笔签纠红纯纸练绍络继续综缓罗习职联肃脑获虑补装览觉触订讨记讯许论识诉译询该详请谁谈谓负败购贵费赛赵车转软轮载较辑边远连迟针钟键长门间队阶难须顺顾预领频额风飞饭馆鱼鸟齐闻亲仅价众伤儿兴养净凤刘卢厅吴听",
     "數們這說時對發會個來為與應問題實現將學關動點開經過還進樣種類計設認讓讀寫語詞錯誤確選項給結構統總線級約組細終綁編網頁顯處歷變換節簡單雙雜歸遞環儲態義從達運輸檢測試驗證規則觀視圖書課講碼執釋參資質務際並無閉條樹層傳調冊檔維護庫圓號兩萬億產業東樂麼買亂爭虧亞優體偵兌軍農減擊剛創刪別劇辦勞勢區醫華協賣衛卻廠壓縣敘嗎啟員響團園圍國聖場壞塊堅報聲備頭奪奮婦媽娛嬰孫寶寧審憲寬尋導屬歲島幣師帶幫廣莊慶廢異張彈錄徹憶懷惡驚慣願戲戰擴掃擬擁擇揮損據擲攝敵斷舊曉術機殺權極標棧橋夢歡畢氣匯漢瀏濟滾滅靈煉熱愛狀獨電畫療盤離稱積穩窮競筆簽糾紅純紙練紹絡繼續綜緩羅習職聯肅腦獲慮補裝覽覺觸訂討記訊許論識訴譯詢該詳請誰談謂負敗購貴費賽趙車轉軟輪載較輯邊遠連遲針鐘鍵長門間隊階難須順顧預領頻額風飛飯館魚鳥齊聞親僅價眾傷兒興養淨鳳劉盧廳吳聽",
 ))
+
+
+def is_han(ch):
+    o = ord(ch)
+    return 0x4E00 <= o <= 0x9FFF or 0x3400 <= o <= 0x4DBF or 0x20000 <= o <= 0x2FA1F
+
+
+def in_big5(ch):
+    try:
+        ch.encode("cp950")
+        return True
+    except UnicodeEncodeError:
+        return False
 
 
 def display_len(s):
@@ -167,9 +182,15 @@ def report(path, text):
     for i, line in enumerate(lines, 1):
         for col, ch in enumerate(line, 1):
             if ch in SIMPLIFIED:
-                found.append("- 第 %d 行第 %d 字：「%s」應為「%s」｜%s" % (
-                    i, col, ch, SIMPLIFIED[ch], line.strip()[:60]))
-    out.extend(found or ["沒有找到。這份清單只收常見字，不能保證沒有漏網的。"])
+                how = "字表：應為「%s」" % SIMPLIFIED[ch]
+            elif is_han(ch) and not in_big5(ch):
+                how = "不在 Big5：多半是簡體字，也可能是罕用字，請確認"
+            else:
+                continue
+            found.append("- 第 %d 行第 %d 字「%s」，%s｜%s" % (
+                i, col, ch, how, line.strip()[:60]))
+    out.extend(found or ["沒有找到。字表只收常見字，Big5 也收了少數簡體字（例如「与」「体」），"
+                         "兩者都沒抓到的仍可能存在。"])
     out.append("")
 
     out.append("## 題號引用")
