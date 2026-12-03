@@ -135,3 +135,9 @@ Reason: Re-rendered the new-teacher paper: `(- 10 (- 3))` stays whole and the pa
 Before: The skills said what to produce but not how to talk to the instructor. In the new-teacher run the messages put the decisions last, mixed "can print" with "decide first", and explained tool limits, stand-in definitions and print flags that the instructor did not need.
 Decision: Add a "給老師的訊息" section to the writing skill: status and the instructor's next action first, one state only, no tool or workflow internals, only the paths needed now, a reminder when outputs sit in a temporary folder, and recomputed suggestions after the instructor changes points. The review output now puts "needs your decision" right after the one-line conclusion.
 Reason: The new-teacher persona ranked this first among its three wishes.
+
+## 2026-12-03 — Hand over a short list and target-matching picks
+
+Before: With the selection page the agent sent a topic table and a suggested split of points that did not reach the instructor's 40/40/20; the instructor found the gap by doing the sums. Without opening the page the instructor had to read a 13,000-character bank.
+Decision: With the page, also send a one-line-per-question list (ID, topic, type, category, difficulty, recommendation, what it tests) and one or two picks with points whose category and type shares were checked against the targets, or say plainly how far off the best pick is.
+Reason: New-teacher run (2026-12-03): the persona's second wish.
