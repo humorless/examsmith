@@ -273,3 +273,9 @@ Reason: Verification run of 2026-12-03 (bank written with 1.4.0).
 Before: The review reported coverage gaps, concentration, leaks and duplicates one by one, and suggested a replacement only when a worker thought of it. Problems that come from the instructor's original picks had no standard way back to the bank.
 Decision: New step 10 (an extra check): every problem is classified as selection-related or not, in a table. Any selection-related problem becomes a decision with three options and a recommendation: the reviewer re-checks the unselected bank questions for replacements (leak and duplicate check, then a `--pick` dry run of the new shares), edits the questions directly, or keeps the paper as is. Nothing changes until the instructor chooses.
 Reason: The instructor's request of 2026-12-03.
+
+## 2026-12-03 — Pass the bank to the review
+
+Before: The review took only the paper. Step 10 needs the unselected questions to propose replacements.
+Decision: The bank file is an input of the review; the writing skill passes it along (and tells the instructor to give its path in a new chat). Without a bank, step 10 offers only editing or keeping.
+Reason: Follows from the step-10 decision of 2026-12-03.
