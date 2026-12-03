@@ -26,8 +26,9 @@ type and category share against their targets (off by more than 5 points turns
 red), chapters and answer letters. It copies two Markdown versions of the kept
 questions: the exam version (the input format of reviewing-exam-papers'
 exam-md-to-print-html.py) and the answer version. Choices are kept in the
-browser's localStorage. The page is one self-contained file, so it can be opened
-locally or published as an artifact as it is.
+browser's localStorage. The page is one self-contained file that uses system fonts
+and makes no network requests, so it works offline; it can also be published
+as an artifact as it is.
 
 Reads BANK.md; writes only the -o file (stdout without -o). Sends nothing.
 """
@@ -100,9 +101,6 @@ PAGE = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%(title)s</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* An exam-drafting desk for one instructor: the live tally (kept count, type and
    category mix against targets) sits on top of the bank; brick marks "kept". */
@@ -110,7 +108,7 @@ PAGE = r"""<!DOCTYPE html>
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 "Schibsted Grotesk","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1180px;margin:0 auto}
 h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
@@ -155,8 +153,8 @@ h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margi
 .stem table,.ans table{border-collapse:collapse;font-size:14px;margin:.6em 0}
 .stem th,.stem td,.ans th,.ans td{border:1px solid var(--rule);padding:5px 9px;text-align:left;vertical-align:top}
 .tw{overflow-x:auto}
-pre{background:var(--code);border-left:3px solid var(--rule);padding:10px 12px;overflow-x:auto;font:13.5px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;margin:.6em 0}
-code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--code);border-left:3px solid var(--rule);padding:10px 12px;overflow-x:auto;font:13.5px/1.5 ui-monospace,Menlo,monospace;margin:.6em 0}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;overflow-wrap:anywhere}
 blockquote{margin:.6em 0;padding-left:12px;border-left:3px solid var(--rule);color:var(--soft)}
 .ans{border-top:1px solid var(--rule);margin-top:12px;padding-top:10px;display:grid;gap:6px}
 .ans>div>b:first-child{display:inline-block;min-width:4.5em;color:var(--brick)}
@@ -165,7 +163,7 @@ details summary{cursor:pointer;color:var(--soft);font-size:14px;min-height:32px;
 .hideans .ans{display:none}
 .exp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #msg{font-size:14px;color:var(--soft)}
-#out{width:100%%;min-height:180px;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;margin-top:10px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);padding:10px;display:none}
+#out{width:100%%;min-height:180px;font:13px/1.5 ui-monospace,monospace;margin-top:10px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);padding:10px;display:none}
 .note{font-size:13px;color:var(--soft)}
 @media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.row{grid-template-columns:6.5em minmax(0,1fr) 6.4em;font-size:13px}.acts{margin-left:0;width:100%%}.acts .btn{flex:1}.card{padding:14px}}

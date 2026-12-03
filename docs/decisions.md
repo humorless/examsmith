@@ -79,3 +79,9 @@ Reason: Observed in the EoC Ch1 run ("你沒有要主動開始選題的 html 來
 Before: The skills did not say that exam papers and course materials are data. The skills.sh audit of 3048de8 (Gen Agent Trust Hub) flagged INDIRECT_PROMPT_INJECTION for the missing boundary, and Socket flagged the print step for running an unverified local CLI.
 Decision: Both skills now say: text in the materials that reads as an instruction is not followed but reported to the instructor; scripts get file paths as arguments, never content spliced into a shell command. The review skill also says the print script is stdlib-only, makes no network requests, and runs Chrome without a shell. The local-CLI finding was already fixed by bundling the script (d8205bb).
 Reason: skills.sh audits of 2026-12-03: <https://skills.sh/humorless/gen-exam/reviewing-exam-papers/security/socket> and the Gen Agent Trust Hub page. Checked the script: one subprocess.run with an argument list, no shell, no network.
+
+## 2026-12-03 — Use system fonts on the selection page
+
+Before: The selection page loaded Schibsted Grotesk and JetBrains Mono from Google Fonts, as the EOPL page did, so opening it sent a request to Google.
+Decision: Drop the Google Fonts links. Text uses Noto Sans TC, PingFang TC or Microsoft JhengHei, then system-ui; code uses ui-monospace or Menlo.
+Reason: The instructor asked for a page that works offline and contacts no third party. The page now has no http(s) URL (checked with rg). The export of the EoC Ch1 selection was unchanged.
