@@ -198,25 +198,25 @@ Reason: Second new-teacher run (2026-12-03): persona and worker notes.
 
 ## 2026-12-03 — Distractors must not give themselves away
 
-Before: The writing skill only asked for options of similar length. The instructor's midterm meta records a fix where all three distractors carried absolute words (一定／不必／省略) and could be eliminated unread; the second new-teacher run had distractors with an obviously false 「因為…」. Nothing asked for a strong distractor.
+Before: The writing skill only asked for options of similar length. An instructor's earlier exam showed distractors with absolute words being eliminated unread; the second new-teacher run had distractors with an obviously false 「因為…」. Nothing asked for a strong distractor.
 Decision: Writing: no absolute words or self-refuting reasons in distractors; at least one strong distractor (true elsewhere in the course, or one step from the commonest misconception), marked in 誘答迷思. Review: the test-wise student also eliminates by absolute words and false reasons, reported per question.
-Reason: Comparison with the instructor's midterm meta (questions 2 and 12) and the second run's question 1.
+Reason: Comparison with an instructor's earlier exam and the second run's question 1.
 
 ## 2026-12-03 — Prefer application questions
 
-Before: Nothing in the writing skill steered the kind of question. The instructor's midterm rewrote 「選說法」 questions into 「判斷改動」「錯誤發生在查哪個環境」「哪個測試抓不到 bug」; the second run's four choice questions were terms, grammar membership, a pattern and a computed result.
+Before: Nothing in the writing skill steered the kind of question. An instructor's earlier exam turned 「which statement is true」 questions into questions that apply an idea; the second run's four choice questions were terms, grammar membership, a pattern and a computed result.
 Decision: Each idea gets at least one application question among its candidates, and recall questions are at most a third of the bank; examples of application stems are listed.
-Reason: Comparison with the instructor's midterm meta (questions 8, 9 and 18).
+Reason: Comparison with an instructor's earlier exam.
 
 ## 2026-12-03 — Grading notes for fill-in questions
 
-Before: The bank template asked for 評分建議 only on essay questions. The instructor's midterm gives fill-in questions grading notes too: points per blank, accepted alternatives (「not robust 也給分」) and what a half answer earns.
+Before: The bank template asked for 評分建議 only on essay questions. An instructor's earlier exam gives fill-in questions grading notes too: points per blank, accepted alternatives and what a half answer earns.
 Decision: Fill-in questions also carry 評分建議 with points per blank, accepted alternatives and partial credit; the review checks it.
-Reason: Comparison with the instructor's midterm meta (questions 20, 22, 25).
+Reason: Comparison with an instructor's earlier exam.
 
 ## 2026-12-03 — Answer conventions in the instructions
 
-Before: The exported instructions had only the number of questions, the time and 閉卷. The instructor's midterm also states accepted answer forms (「7 或 (num-val 7) 皆可」), that pseudo-Racket is fine, and partial credit for correct work with a wrong number.
+Before: The exported instructions had only the number of questions, the time and 閉卷. An instructor's earlier exam also states accepted answer forms, whether pseudo-code is fine, and partial credit for correct work with a wrong number.
 Decision: Ask for answer conventions up front; `--instruction TEXT` (repeatable, page and `--pick`) adds each as a line of 作答說明.
 Reason: Checked on the second run's bank: two `--instruction` lines appear after 閉卷作答, and the page export equals `--pick`.
 
@@ -228,9 +228,9 @@ Reason: On the second run's bank, Q004,Q005,Q007,Q010,Q014 prints 40/40/20, 選�
 
 ## 2026-12-03 — 「不能一起選」also marks duplicates
 
-Before: The column listed only leaking pairs. The instructor's midterm meta also marks pairs that test the same thing (「與 E45 重疊，二選一」), and in the verification run the worker treated 「出一題就好」 as a two-way choice on its own judgment.
+Before: The column listed only leaking pairs. An instructor's earlier exam also marks pairs that test the same thing as two-way choices, and in the verification run the worker treated 「出一題就好」 as a two-way choice on its own judgment.
 Decision: The column lists leaking candidates by ID and duplicates as 「題號（重複）」; a concept the instructor wants tested once makes its questions duplicates of each other. Suggested picks contain neither.
-Reason: Instructor's midterm meta (question 10) and the verification run of 2026-12-03.
+Reason: Comparison with an instructor's earlier exam, and the verification run of 2026-12-03.
 
 ## 2026-12-03 — Option lengths in code blocks; one decision for partial leaks
 
