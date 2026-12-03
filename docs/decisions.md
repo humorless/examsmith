@@ -261,3 +261,9 @@ Reason: Verification run of 2026-12-03 (review with 1.4.0).
 Before: The rule said the correct option must not be the longest. In the 1.4.0 bank one correct option tied with a distractor for longest, which the rule did not catch, and the review counted only a unique longest.
 Decision: The correct option must not tie for longest either. The longest-option count gives a tie 1 ÷ (number of tied options).
 Reason: Verification run of 2026-12-03 (bank written with 1.4.0, question Q008).
+
+## 2026-12-03 — Rewrite a question that most others leak
+
+Before: The skill marked leaking pairs but said nothing when one question is leaked by almost every other candidate. In the 1.4.0 bank Q006 (write the pattern for `(exp)`) conflicted with ten candidates, because every printed program shows that pattern; the worker kept it and wrote Q008 (what happens if `list` is missing) on its own judgment.
+Decision: Such a question is rewritten into a form the others cannot print (ask about the consequence of a mistake instead of the form), or dropped in favour of a candidate without the conflict.
+Reason: Verification run of 2026-12-03 (bank written with 1.4.0).
