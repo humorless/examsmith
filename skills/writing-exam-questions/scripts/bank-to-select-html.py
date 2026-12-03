@@ -22,7 +22,9 @@ usage: python3 bank-to-select-html.py BANK.md [-o SELECT.html] [--title TITLE] [
   --pick IDS       build the paper from these question IDs (comma-separated) without
                    the page; writes --exam (student version) and --answers (with
                    answers and meta). The Markdown is the same as the page's copy
-                   buttons give for the same choice, points and total.
+                   buttons give for the same choice, points and total. Without
+                   --exam and --answers it writes nothing and prints the pick's
+                   points, shares by category and type, and answer letters.
 
 The bank must use the format in writing-exam-questions/SKILL.md: a "# title",
 then one "### Qnnn" heading per question, a "- 欄位：值" meta list, the stem and
@@ -429,6 +431,25 @@ SECTION_ORDER = ["選擇", "填充", "問答", "計算"]
 QREF_RE = re.compile(r"\bQ\d{3,}\b", re.ASCII)
 
 
+def pick_summary(picked: list, each: list, total_n: float) -> str:
+    """--pick without --exam/--answers: the shares a pick would give, without writing files."""
+    lines = ["題號\t題型\t分類\t分數\t答案"]
+    for q, p in zip(picked, each):
+        lines.append("%s\t%s\t%s\t%s\t%s" % (q["id"], q["type"], q["cat"], js_num(p), q["letter"] or "-"))
+    got = sum(each)
+    for label, key in (("分類", "cat"), ("題型", "type")):
+        sums: dict = {}
+        for q, p in zip(picked, each):
+            sums[q[key]] = sums.get(q[key], 0) + p
+        lines.append(label + "：" + "，".join("%s %s 分（%g%%）" % (k, js_num(v), round(100 * v / got, 1) if got else 0)
+                                               for k, v in sums.items()))
+    letters = [q["letter"] for q in picked if q["letter"]]
+    lines.append("答案字母：" + "，".join("%s %d" % (c, letters.count(c)) for c in "ABCD")
+                 + "（順序 " + ("".join(letters) or "-") + "）")
+    lines.append("合計 %s 分，總分 %s 分%s" % (js_num(got), js_num(total_n), "" if got == total_n else "（不相等）"))
+    return "\n".join(lines) + "\n"
+
+
 def js_num(x: float) -> str:
     """Format a number the way JavaScript's String(Number) does for ordinary values."""
     return str(int(x)) if x == int(x) else repr(x)
@@ -537,8 +558,6 @@ def main(argv: list) -> int:
             die("bad value for %s. --target and --type-target want NAME=PERCENT or NAME=LOW-HIGH; --keep and --minutes want whole numbers." % a, 1)
     if inp is None:
         die("missing BANK.md. See --help.", 1)
-    if pick and not (exam_out or answers_out):
-        die("--pick needs --exam EXAM.md, --answers ANSWERS.md, or both.", 1)
     if (exam_out or answers_out) and not pick:
         die("--exam and --answers need --pick Q001,Q002,...", 1)
     try:
@@ -597,6 +616,8 @@ def main(argv: list) -> int:
             die("--points gives no points for %s. Add them, e.g. --points %s" % (
                 "、".join(missing), ",".join("%s=P" % t for t in sorted({q["type"] for q in picked}))), 1)
         each = [float(pmap.get(q["type"], pmap.get("*", "0"))) for q in picked]
+        if not (exam_out or answers_out):
+            sys.stdout.write(pick_summary(picked, each, total_n))
         for path, full in ((exam_out, False), (answers_out, True)):
             if path:
                 with open(path, "w", encoding="utf-8") as f:

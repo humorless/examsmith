@@ -219,3 +219,9 @@ Reason: Comparison with the instructor's midterm meta (questions 20, 22, 25).
 Before: The exported instructions had only the number of questions, the time and 閉卷. The instructor's midterm also states accepted answer forms (「7 或 (num-val 7) 皆可」), that pseudo-Racket is fine, and partial credit for correct work with a wrong number.
 Decision: Ask for answer conventions up front; `--instruction TEXT` (repeatable, page and `--pick`) adds each as a line of 作答說明.
 Reason: Checked on the second run's bank: two `--instruction` lines appear after 閉卷作答, and the page export equals `--pick`.
+
+## 2026-12-03 — Check a suggested pick without writing files
+
+Before: `--pick` required `--exam` or `--answers`, so it always wrote a paper. In the verification run the worker computed the suggested picks' shares by hand rather than leave a file that looks like an assembled paper.
+Decision: `--pick` without `--exam` and `--answers` writes nothing and prints the points, shares by category and type, and answer letters. The skill asks for this check on every suggested pick.
+Reason: On the second run's bank, Q004,Q005,Q007,Q010,Q014 prints 40/40/20, 選擇 80%, letters BDAC, the same as the worker's hand count.
