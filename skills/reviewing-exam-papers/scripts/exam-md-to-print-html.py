@@ -29,6 +29,10 @@ Expected input:
   ## 作答說明            (bullet list; rendered as the 2-column instructions)
   ## <section>          (e.g. 選擇, 填充, 問答／計算)
   **N.**（P 分）<stem>  (a question; runs to the next question or "## ")
+The answer version (the same paper with answers and meta after each question)
+prints too: "> ..." lines become a quote block, "**答案：** ..." lines stay as
+bold-led paragraphs; pass --no-answer-note for it.
+
 Inside a question: each prose line becomes its own paragraph (so part lines
 like "(a)（4 分）..." and "I. ..." each start on their own line), fenced code
 blocks (any language tag), `inline code`, **bold**, GitHub pipe tables, and
@@ -91,6 +95,7 @@ ol.opts.c1{grid-template-columns:1fr}
 ol.opts.c2{grid-template-columns:repeat(2,1fr)}
 ol.opts.c4{grid-template-columns:repeat(4,auto);justify-content:start;column-gap:3.2em}
 .q.long p{margin-bottom:.25em}
+blockquote{margin:.15em 0 .25em;padding-left:.6em;border-left:2px solid #999;color:#333;font-size:.92em}
 @media print{body{margin:0;max-width:none;padding:0}}
 """
 TABLE_CSS = """
@@ -189,6 +194,15 @@ def render_body(lines, where):
             continue
         if not s:
             i += 1
+            continue
+        if s.startswith(">"):
+            quote = []
+            while i < n and lines[i].strip().startswith(">"):
+                q = re.sub(r"^>\s?", "", lines[i].strip())
+                if q:
+                    quote.append(inline(q))
+                i += 1
+            out.append("<blockquote>" + "<br>".join(quote) + "</blockquote>")
             continue
         om = OPT_RE.match(s)
         if om and om.group(1) == "A":

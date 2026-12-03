@@ -109,3 +109,9 @@ Reason: The instructor asked for a flow that carries someone who is not the auth
 Before: The selection page and `--pick` took one points value for every question, and the category and type bars counted questions. In the new-teacher run the instructor wanted 8 points per choice question and 18 for the essay, with a 40/40/20 split by points; the agent had to patch the paper by hand, the tool warned that the total did not match, and the page shares did not match the instructor's split.
 Decision: `--points` takes one number or `TYPE=P,...` (e.g. `選擇=8,問答=18`). The page shows one points box per question type, the export uses them, and the type and category bars show shares of points ("n 題・x 分・p%"). `--target` and `--type-target` are shares of points.
 Reason: Checked: Python `--pick` and the page export were identical for mixed points (8/4/18), one value for all, and the new-teacher bank (Q005, Q006, Q009, Q011, Q013 at 8/8/8/8/18 = 50). A type with no points stops `--pick` with an error.
+
+## 2026-12-03 — Print the answer version too
+
+Before: The print script took only the student version. In the new-teacher run the instructor asked for an answer PDF, and the agent stripped the `>` meta lines with sed before printing.
+Decision: The script renders `> ...` lines as a quote block, so the answer version prints as it is (with `--no-answer-note`). The review skill says so.
+Reason: Checked on the new-teacher answer version: 3 pages, meta in grey quote boxes, no stray `>` at line starts.
