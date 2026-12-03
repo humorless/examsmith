@@ -147,3 +147,9 @@ Reason: New-teacher run (2026-12-03): the persona's second wish.
 Before: On the 5-question new-teacher quiz the "concept group over 10% of the total" rule fired for every group, the "per blank under 1/3 of a choice question" rule fired on point-by-point essay rubrics, and a leak that only let students rule out two options had no category.
 Decision: Skip the 10% rule for papers under 10 questions; apply the per-blank rule to fill-in blanks only; record partial leaks (options ruled out, one rubric point given away) in the leak table as 「部分」 for the instructor to decide.
 Reason: Worker notes from the new-teacher run (2026-12-03).
+
+## 2026-12-03 — Smaller gaps from the new-teacher run
+
+Before: The inventory asked whether a concept was taught in class, which a textbook-only course cannot answer; essay questions had to come from exercises even when none were in scope; the bank template put `### Qnnn` straight under `# title` (markdownlint MD001); verification paths were relative; edits made to the paper after review did not reach the bank.
+Decision: Textbook-only courses fill that column with how fully the book explains the concept; without usable exercises, rewrite examples from the text and tell the instructor; the bank file is `# 題庫` / `## 觀念盤點` / `## 題目` / `### Qnnn`; verification gives full paths; edits after review go back to the same question in the bank.
+Reason: Worker notes from the new-teacher run (2026-12-03). The generator reads a bank with the new headings (3 questions found) and markdownlint passes on it.
