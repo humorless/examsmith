@@ -55,14 +55,13 @@ Use `/reviewing-exam-papers` after questions have been assembled into a paper, a
 
 ## Installation
 
-Link the skills into your Claude Code skills directory:
+Install via npx:
 
 ```bash
-git clone git@github.com:humorless/gen-exam.git
-cd gen-exam
-ln -sfn "$PWD/skills/writing-exam-questions" ~/.claude/skills/writing-exam-questions
-ln -sfn "$PWD/skills/reviewing-exam-papers" ~/.claude/skills/reviewing-exam-papers
+npx skills install humorless/gen-exam
 ```
+
+This installs both skills: `writing-exam-questions` and `reviewing-exam-papers`. Run inside a project, it installs them into that project's `.claude/skills/`; add `-g` to install them for your user instead.
 
 ## Quick Start
 
