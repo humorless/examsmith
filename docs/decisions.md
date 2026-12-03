@@ -85,3 +85,9 @@ Reason: skills.sh audits of 2026-12-03: <https://skills.sh/humorless/gen-exam/re
 Before: The selection page loaded Schibsted Grotesk and JetBrains Mono from Google Fonts, as the EOPL page did, so opening it sent a request to Google.
 Decision: Drop the Google Fonts links. Text uses Noto Sans TC, PingFang TC or Microsoft JhengHei, then system-ui; code uses ui-monospace or Menlo.
 Reason: The instructor asked for a page that works offline and contacts no third party. The page now has no http(s) URL (checked with rg). The export of the EoC Ch1 selection was unchanged.
+
+## 2026-12-03 — Open the selection page locally by default
+
+Before: Step 3 said to publish the selection page as an artifact whenever the claude-artifacts tools were present, and to open the local file otherwise. In the EoC run the publish was blocked by a permission check, and the instructor said the artifact version was not needed.
+Decision: Open the local `select.html` in the instructor's browser and give its path. Publish it as an artifact only when the instructor asks.
+Reason: The page is one offline file, so the local copy is enough, and publishing sends the bank (with answers) to a hosted service, which needs the instructor's say-so.

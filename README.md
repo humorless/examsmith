@@ -37,7 +37,7 @@ The workflow comes from writing a midterm with AI: two prompts (list the ideas w
 - Writes self-contained stems with no page citations, options of similar length, and answers spread evenly over A–D
 - Runs every program in a question, including the ones behind distractors; when the course's support code is missing, runs against a minimal stand-in written from the text and says so
 - Builds an interactive selection page with its bundled script (keep / drop, filters, live counts, score split and answer-letter distribution against targets) that exports an exam version and an answer version in Markdown; the page is one file that works offline
-- Stops after handing over the page: the instructor selects, not Claude
+- Opens the page as a local file (published as an artifact only on request), then stops: the instructor selects, not Claude
 - Writes the bank, the page and the verification programs to the directory the instructor names, or next to the course materials
 
 Use `/writing-exam-questions` when writing exam, quiz or test questions from course materials, or when building a question bank.

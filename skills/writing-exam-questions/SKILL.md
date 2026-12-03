@@ -87,7 +87,7 @@ python3 <這個 skill 的目錄>/scripts/bank-to-select-html.py 題庫.md -o sel
 
 - 題庫要照步驟 2 的格式：`### Qnnn`、`- 欄位：值` 的 meta、題幹、粗體欄位。選擇題的**答案**以 A–D 開頭，頁面才算得出字母分佈。
 - `--keep` 是最後題數，`--total` 是總分，`--target`／`--type-target` 填老師的分類與題型目標（可以寫範圍，如 `5-10`）。開卷考加 `--open-book`。其他參數見 `--help`。
-- 有 claude-artifacts 工具時，把產生的 HTML 原封不動發佈成 artifact，把連結給老師；沒有的話，打開本機的檔案。
+- 產生後直接在老師的瀏覽器打開這個本機檔案（例如 macOS 用 `open select.html`），並告訴老師它的完整路徑。頁面不連網路，離線也能用。老師要求時，才把這個 HTML 原封不動發佈成 artifact。
 
 頁面已經做到下列各項；修改產生器時要保留：
 
