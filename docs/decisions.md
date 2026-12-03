@@ -267,3 +267,9 @@ Reason: Verification run of 2026-12-03 (bank written with 1.4.0, question Q008).
 Before: The skill marked leaking pairs but said nothing when one question is leaked by almost every other candidate. In the 1.4.0 bank Q006 (write the pattern for `(exp)`) conflicted with ten candidates, because every printed program shows that pattern; the worker kept it and wrote Q008 (what happens if `list` is missing) on its own judgment.
 Decision: Such a question is rewritten into a form the others cannot print (ask about the consequence of a mistake instead of the form), or dropped in favour of a candidate without the conflict.
 Reason: Verification run of 2026-12-03 (bank written with 1.4.0).
+
+## 2026-12-03 — Review asks whether to revisit the selection
+
+Before: The review reported coverage gaps, concentration, leaks and duplicates one by one, and suggested a replacement only when a worker thought of it. Problems that come from the instructor's original picks had no standard way back to the bank.
+Decision: New step 10 (an extra check): every problem is classified as selection-related or not, in a table. Any selection-related problem becomes a decision with three options and a recommendation: the reviewer re-checks the unselected bank questions for replacements (leak and duplicate check, then a `--pick` dry run of the new shares), edits the questions directly, or keeps the paper as is. Nothing changes until the instructor chooses.
+Reason: The instructor's request of 2026-12-03.
