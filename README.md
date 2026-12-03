@@ -53,7 +53,7 @@ Use `/writing-exam-questions` when writing exam, quiz or test questions from cou
 - Checks scoring: the total, points per blank, points per category against the target, grading notes, and coverage of each course goal
 - Reports a concept-repetition table and a table of questions and points per chapter or lecture, including units in scope with no question
 - Once the paper passes, produces print-ready A4 HTML and PDF of the exam (name line; answer boxes and per-part writing lines when students write on the paper) and a grading copy with an answer key, and checks every page
-- Traces each problem back to the selection; when swapping or rewriting a few questions would fix it, offers to pick replacements from the unselected bank questions (checked for leaks, with the new shares computed) or to edit the questions
+- Checks the selection first (coverage, balance, conflicts marked in the bank), and traces later problems back to it; when swapping or rewriting a few questions would fix it, offers to pick replacements from the unselected bank questions (checked for leaks, with the new shares computed) or to edit the questions
 - Saves the full review to a file and tells the instructor only the conclusion and the decisions to make
 
 Use `/reviewing-exam-papers` after questions have been assembled into a paper, after each round of edits, and before printing.
@@ -148,7 +148,7 @@ Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its
 ### 1.5.0 (2026-12-03)
 
 - **reviewing-exam-papers**
-  - Step 10, back to the selection: selection-related problems (coverage gaps, concentration, leaks, duplicates, lopsided letters or difficulty) become a decision: swap from the bank, edit, or keep
+  - A first gate checks the selection itself: selection-related problems (coverage gaps, concentration, leaks, duplicates, lopsided letters or difficulty) become a decision: swap from the bank, edit, or keep
   - Takes the bank as input; checks that the answer conventions are printed
   - Longest-option ties count as fractions
 - **writing-exam-questions**

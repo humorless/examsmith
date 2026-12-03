@@ -270,6 +270,8 @@ Reason: Verification run of 2026-12-03 (bank written with 1.4.0).
 
 ## 2026-12-03 — Review asks whether to revisit the selection
 
+Superseded by: 2026-12-03 — Check the selection first
+
 Before: The review reported coverage gaps, concentration, leaks and duplicates one by one, and suggested a replacement only when a worker thought of it. Problems that come from the instructor's original picks had no standard way back to the bank.
 Decision: New step 10 (an extra check): every problem is classified as selection-related or not, in a table. Any selection-related problem becomes a decision with three options and a recommendation: the reviewer re-checks the unselected bank questions for replacements (leak and duplicate check, then a `--pick` dry run of the new shares), edits the questions directly, or keeps the paper as is. Nothing changes until the instructor chooses.
 Reason: The instructor's request of 2026-12-03.
@@ -279,3 +281,9 @@ Reason: The instructor's request of 2026-12-03.
 Before: The review took only the paper. Step 10 needs the unselected questions to propose replacements.
 Decision: The bank file is an input of the review; the writing skill passes it along (and tells the instructor to give its path in a new chat). Without a bank, step 10 offers only editing or keeping.
 Reason: Follows from the step-10 decision of 2026-12-03.
+
+## 2026-12-03 — Check the selection first
+
+Before: The selection check was step 10, after the fact tables, leak comparison, students, scoring, repetition and distribution.
+Decision: It is the review's first gate, before step 1: coverage, balance and the bank's 「不能一起選」 marks, from the paper and bank meta. Later steps add selection-related problems to the same table; the decision options (swap from the bank, edit, keep) are unchanged. Re-reviews start from the gate.
+Reason: The instructor's request of 2026-12-03.
