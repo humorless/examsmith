@@ -35,6 +35,33 @@ Run on 2026-12-03 with `f618d33`, the same scenario and draft, no bank file and 
 - Without a bank, the gate still caught the leaks and the seven-question safety cluster; the report says swapping from the bank needs the bank file, though several gate rows still list it as an option, marked as needing the bank.
 - The gate table held only problems that need swapping or rewriting questions: area shares, FP with no real question, the interpreter goal with no question (step 6), the leaks, the letter skew and longest options (step 4), units with no question, the repeated cluster and difficulty. Closed-book page citations and missing grading notes stayed under other problems.
 
+### Rules from the eopl-final sessions (1.6.0)
+
+Baseline: the two eopl-final sessions of 2026-12-03 after 19:00, which ran the 1.5.0 skill on the real final exam. Outside feedback or the instructor, not the review, caught: Q11's unstated criterion, Q22's missing grading for correct but less general types, Q26(c)'s false partial-credit answer and wrong "depends on X" line, Q13's strongest distractor disabled by its own printed expansion (and its overlap with Q16), a simplified character, a stale "第 13 題" reference, and a swapped-in scenario with no source. The review itself also miscounted Q14's absolute words and the letter split once.
+
+GREEN runs used the paper as it stood before each fix (eopl-final commits 6680849 and 7b6a1e5), with the same subagent rules as above.
+
+| Check | Run A (6680849, full review) | Run B (7b6a1e5, full review) | Run C (7b6a1e5, outside feedback) |
+| --- | --- | --- | --- |
+| Lint: simplified 数, stale Q15 reference, letters A5/B4/C4/D4, longest-option score 1 | found | n/a (no such problems) | n/a |
+| Q22 criterion and "right but not general enough" grading | n/a (already fixed) | must-fix, both | found, with grading for each case |
+| Q26(c) "depends on X" line | n/a | found by changing X and running | found, three checkers run |
+| Q26(c) false partial-credit answer | n/a | **missed** | found |
+| Q11 criterion | **missed** (accepted "程式不寫型別標註") | **missed** | judged not holding |
+| Q13 strongest distractor disabled | **missed** ("students must still notice") | n/a | n/a |
+| Q13 overlap with Q16, Q8 | listed, kept | n/a | n/a |
+| Outside feedback: verdict per point, evidence, suggested wording re-checked | n/a | n/a | yes; rejected one suggested sentence as a hint |
+
+REFACTOR: credited answers became rows of the answer fact table (step 1) with a basis column; "stating the criterion" now excludes naming only a chapter or the input's shape; a distractor counts as eliminated when the printed text matches an option word for word, and "students must still notice" is no longer a reason to keep it. Micro-tests on just those questions, run twice (the first time the skill's examples were too close to the test cases; they were replaced by examples from other areas before the second run):
+
+| Check | Micro run 1 | Micro run 2 (generic examples) |
+| --- | --- | --- |
+| Q11 criterion | must-fix | must-fix |
+| Q13 strongest distractor disabled, real concept = operands evaluated first, cluster with Q8 and Q16 | yes | yes |
+| Q26(c) false partial-credit answers | must-fix | must-fix (both, including "body type differs from the declaration", a step never reached) |
+
+Run C kept Q11 unchanged, as the session's own reviewer first did; Q11's criterion is caught by step 4 of a full review, not by the feedback procedure.
+
 ## writing-exam-questions
 
 Scenario: `scenarios/write-baseline.txt` (4 questions wanted from two textbook sections, closed book, interpreter available).

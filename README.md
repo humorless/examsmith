@@ -2,7 +2,7 @@
 
 Two Claude Code skills that help an instructor write exam questions with AI and check the assembled paper before it is printed. They work for any course; they were developed on a programming languages course.
 
-> **Version 1.5.0** — the review checks the selection first, including the instructor's stated constraints: when a problem comes from the picks, it offers to swap in unselected bank questions or edit the questions. See [Changelog](#changelog).
+> **Version 1.6.0** — the review challenges each stem's criterion, verifies every answer the grading notes give credit to, runs a bundled lint for the mechanical checks, and has a procedure for outside feedback. See [Changelog](#changelog).
 
 ## Why These Skills?
 
@@ -34,7 +34,7 @@ The workflow comes from writing a midterm with AI: two prompts (list the ideas w
 - Asks the instructor for goals, scope, score split by topic and question type, number of questions, exam conditions, difficulty, and whether students write on the paper
 - Lists the ideas worth testing, each with a source (file and printed page number, slide number or video timestamp), and writes "no source" rather than guessing; the instructor confirms the list before questions are written
 - Writes three times the final number of questions, each with answer, why it is worth testing, recommendation, difficulty, source, the misconception behind each distractor, and verification
-- Writes self-contained stems with no page citations, options of similar length, and answers spread evenly over A–D; distractors carry no absolute words or false reasons, at least one is strong, and most questions ask students to apply an idea rather than recall it
+- Writes self-contained stems that state their criterion and have no page citations, scenarios with a source, explanations that do not disable a distractor, options of similar length, and answers spread evenly over A–D; distractors carry no absolute words or false reasons, at least one is strong, and most questions ask students to apply an idea rather than recall it
 - Runs every program in a question, including the ones behind distractors; when the course's support code is missing, runs against a minimal stand-in written from the text and says so
 - Builds an interactive selection page with its bundled script (keep / drop, filters, live counts, score split by points and answer-letter distribution against targets, points per question type) that exports an exam version and an answer version in Markdown; the page is one file that works offline
 - Opens the page as a local file (published as an artifact only on request) with a one-line-per-question list that marks questions leaking into each other, and picks that meet the targets and include none of those pairs, then stops: the instructor selects, not Claude
@@ -48,12 +48,14 @@ Use `/writing-exam-questions` when writing exam, quiz or test questions from cou
 **Instead of** checking each question on its own, test the paper as a whole. This skill:
 
 - Builds an answer table and a table of everything printed on the paper (wrong options and table rows included), then compares every answer with every printed row to find leaks
-- Plays a test-wise student who has not studied (longest-option score, letter distribution, longest run) and the deepest reader (defends each wrong option)
+- Runs a bundled lint for the mechanical checks (letter distribution, longest run, longest-option score, absolute words, simplified characters, every "question N" reference next to what question N now is)
+- Plays a test-wise student who has not studied and the deepest reader, who defends each wrong option, challenges the stem's criterion, and asks whether the strongest distractor survives a full reading
 - Checks closed-book citations, dangling references ("same as above"), and labels that must not reach the student version
-- Checks scoring: the total, points per blank, points per category against the target, grading notes, and coverage of each course goal
+- Checks scoring: the total, points per blank, points per category against the target, grading notes (including answers that are right but not general enough, and whether every answer given credit is actually right), and coverage of each course goal
 - Reports a concept-repetition table and a table of questions and points per chapter or lecture, including units in scope with no question
 - Once the paper passes, produces print-ready A4 HTML and PDF of the exam (name line; answer boxes and per-part writing lines when students write on the paper) and a grading copy with an answer key, and checks every page
 - Checks the selection first (coverage, balance, the instructor's stated constraints, conflicts marked in the bank or found by comparing printed code), and traces later problems that need swapping or rewriting questions back to it; when swapping or rewriting a few questions would fix it, offers to pick replacements from the unselected bank questions (checked for leaks, with the new shares computed) or to edit the questions
+- Handles outside feedback point by point: verified against the materials and by running code, judged as holding or not, and any suggested rewrite re-checked
 - Saves the full review to a file and tells the instructor only the conclusion and the decisions to make
 
 Use `/reviewing-exam-papers` after questions have been assembled into a paper, after each round of edits, and before printing.
@@ -144,6 +146,18 @@ Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its
 - **Numbers, Not Impressions**: Reviews report counts and tables (letter distribution, points per unit), not "too many B answers"
 
 ## Changelog
+
+### 1.6.0 (2026-12-03)
+
+- **reviewing-exam-papers**
+  - `scripts/exam-lint.py` does the mechanical checks: letters, longest run, longest-option score, absolute words, simplified characters, and "question N" references that no longer match
+  - The deepest reader challenges the stem's criterion and checks that the strongest distractor survives a full reading; repetition is grouped by what a question really tells apart
+  - Grading notes must cover answers that are right but not general enough; every answer given credit, and every "depends on X" line, is verified
+  - Rewritten questions need a source for their scenario
+  - New section on outside feedback
+- **writing-exam-questions**
+  - Stems state their criterion; scenarios need a source; explanations and figures must not disable a distractor
+  - Grading notes cover answers that are right but not general enough
 
 ### 1.5.0 (2026-12-03)
 

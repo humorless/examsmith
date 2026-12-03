@@ -299,3 +299,33 @@ Reason: Verification run of 2026-12-03 (first-gate review).
 Before: The first gate said it needed only meta, yet its conflict fallback compared printed code and rules; the instructor's constraints it checked were not an input; later problems joined its table whenever "swapping or rewriting a few questions" fixed them, which dropped step 10's exclusion of plain wording fixes; the fallback covered leaks but not duplicates, and did not apply when there was no bank.
 Decision: The gate works mainly from meta and the instructor's constraints, which are now an input (carried over from the writing chat, asked for in a new one). Without a bank or the column, it skims printed code and rules for leaks and duplicates, leaving the full comparison to step 3. Only problems that need swapping or rewriting questions join the table (examples now include steps 4 and 6); plain wording fixes go under "other problems".
 Reason: Review of commits 86e5109 and c15f93f on 2026-12-03.
+
+## 2026-12-03 — Review challenges the stem's criterion
+
+Before: The deepest reader defended each wrong option but never questioned the stem. In the eopl-final review (evening of 2026-12-03), Q11 asked whether an unannotated program is accepted while Q23, Q24 and Q26 tested CHECKED, which requires annotations; outside feedback caught it twice ("none of them parse").
+Decision: Step 4's deepest reader also checks that the stem states its criterion (language, rule set, version, definition), and reads the stem by the criterion of neighbouring questions; if it fails that reading, the criterion goes into the stem (must-fix). The writing skill gets the matching rule.
+Reason: eopl-final transcripts of 2026-12-03 after 19:00 (sessions 9ee2134c and 1bb0d9d2), two pieces of outside feedback on Q11/Q22.
+
+## 2026-12-03 — Verify every answer the grading notes give credit to
+
+Before: Only the correct answer was verified. Q26(c) gave 1 point for "the two branches disagree", which is false under the textbook's checker, and its verification line named the wrong cause ("depends on the order the sub-expressions are checked"). Q22's notes did not say how to score a correct but less general type such as `(int -> int)`.
+Decision: Step 6 checks every answer that earns credit, partial credit included, as strictly as the correct answer; a verification line "the answer depends on X" is tested by changing X. Grading notes must say how "right but not general enough" answers score (must-fix). The writing skill's grading field says the same.
+Reason: Outside feedback in the eopl-final session 9ee2134c, confirmed there against the textbook checker.
+
+## 2026-12-03 — Group repetition by what a question really tells apart
+
+Before: Step 7 grouped questions by the concept in the question notes. The new Q13 printed the macro's expansion to spare students the syntax, which made its strongest distractor impossible; what was left tested "operands are evaluated before the call", already tested by Q16 and Q8. The review recorded it as a partial leak.
+Decision: Step 4 asks whether the strongest distractor survives a full reading of the stem, comments, figures and rules; if not, it names the concept the question really tells apart, and step 7 groups by that. The writing skill adds: explanations added to lower the barrier must not give the answer away or disable the strongest distractor; figures show only the given state.
+Reason: Outside feedback on Q13 in session 1bb0d9d2; the reviewer agreed it had underrated the overlap.
+
+## 2026-12-03 — Mechanical checks move to exam-lint.py
+
+Before: The reviewer counted letters, longest options and absolute words by hand and checked only that a cited question number existed. In one evening it missed Q14's absolute words in the first round, reported a wrong letter split (A4/D5), let a simplified character (数) through, and kept a note citing "第 13 題 (structural sharing)" after Q13 had been swapped.
+Decision: A bundled stdlib script, `scripts/exam-lint.py`, reports letter distribution and longest run, the longest-option score with ties, absolute words in options, simplified characters, and every "第 N 題" reference next to what question N now is. Steps 4 and 5 use its numbers; a simplified character is a must-fix; a reference whose content no longer matches counts as dangling. It reports and never edits.
+Reason: On the pre-fix paper (eopl-final commit 6680849) the script reports A5/B4/C4/D4, a longest-option score of 1, the 数 on Q26(d), and the stale Q15 reference, matching what the session found by hand plus what it missed.
+
+## 2026-12-03 — Rewritten questions need a source; outside feedback has a procedure
+
+Before: When the reviewer rewrote or swapped a question, nothing required a source for its scenario. Q103 used "the UI redraws when a reference changes", which no lecture covered; the reviewer noted the gap but still put it on the paper. Outside feedback was handled well, but nothing in the skill described how.
+Decision: A rewritten or new question carries a source like a bank question; when the scenario has none, the proposal says so and waits for the instructor. A new section, 「收到別人的審查意見」, has the reviewer verify each point against the materials and by running code, judge it as holding, partly holding or not, re-check the suggested rewrite with the writing rules, and propose a corrected version when the suggestion has a flaw.
+Reason: Session 1bb0d9d2 (Q103, instructor found it unclear); sessions 9ee2134c and 1bb0d9d2 (three rounds of outside feedback, one of whose suggested wordings did not fit options B and D).
