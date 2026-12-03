@@ -207,3 +207,9 @@ Reason: Comparison with the instructor's midterm meta (questions 2 and 12) and t
 Before: Nothing in the writing skill steered the kind of question. The instructor's midterm rewrote 「選說法」 questions into 「判斷改動」「錯誤發生在查哪個環境」「哪個測試抓不到 bug」; the second run's four choice questions were terms, grammar membership, a pattern and a computed result.
 Decision: Each idea gets at least one application question among its candidates, and recall questions are at most a third of the bank; examples of application stems are listed.
 Reason: Comparison with the instructor's midterm meta (questions 8, 9 and 18).
+
+## 2026-12-03 — Grading notes for fill-in questions
+
+Before: The bank template asked for 評分建議 only on essay questions. The instructor's midterm gives fill-in questions grading notes too: points per blank, accepted alternatives (「not robust 也給分」) and what a half answer earns.
+Decision: Fill-in questions also carry 評分建議 with points per blank, accepted alternatives and partial credit; the review checks it.
+Reason: Comparison with the instructor's midterm meta (questions 20, 22, 25).
