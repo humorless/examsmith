@@ -249,3 +249,9 @@ Reason: The instructor's decision of 2026-12-03 after a scan of every tracked fi
 Before: The repo was called gen-exam, which says "generate" while half of the work is reviewing and printing.
 Decision: Rename it to examsmith on GitHub and locally; install and update commands use humorless/examsmith. Records in tests/scenarios and older entries keep the old paths and URLs as they were.
 Reason: The instructor's request of 2026-12-03. GitHub redirects the old name.
+
+## 2026-12-03 — Review checks the answer conventions on the paper
+
+Before: The review checked closed-book citations, dangling references and student-version labels, but not whether the instructor's answer conventions reached the paper. In the 1.4.0 verification the paper had been assembled without `--instruction`; the worker caught it on its own reading of the writing skill.
+Decision: Step 5 checks that every agreed convention is in 作答說明 and that grading notes follow it; a missing one is a must-fix with a known fix, not a decision.
+Reason: Verification run of 2026-12-03 (review with 1.4.0).
