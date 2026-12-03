@@ -67,3 +67,9 @@ Reason: Observed in the EoC Ch1 run. Saying so in 驗證 lets the instructor rer
 Before: Sources gave "page N" without saying whether N was the PDF page or the page number printed in the book. In the EoC PDF the two differ.
 Decision: Always cite the printed page number; add the PDF page in parentheses when it helps.
 Reason: Observed in the EoC Ch1 run. The instructor checks sources in the printed book or by its page numbers.
+
+## 2026-12-03 — Stop after the selection page
+
+Before: Step 3 described the selection page but did not say to wait. In the EoC run the agent picked three questions itself and went on to the review; the instructor had to ask for the page.
+Decision: After handing over the page, stop until the instructor returns the selection. Pick only when the instructor asks, with a reason for each pick. Added to the common-mistakes table.
+Reason: Observed in the EoC Ch1 run ("你沒有要主動開始選題的 html 來讓我選嗎？"). Selection is the instructor's job in this workflow.
