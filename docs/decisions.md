@@ -243,3 +243,9 @@ Reason: Verification run of 2026-12-03 (review of the second run's first paper).
 Before: tests/baseline/ held the two baseline writer outputs: eight questions with answers on a textbook chapter inside an upcoming exam's scope, public since the first commit.
 Decision: Delete them and remove them from the whole history (filter-branch, force push); tests/results.md keeps the scored table only.
 Reason: The instructor's decision of 2026-12-03 after a scan of every tracked file and all commits for exam content.
+
+## 2026-12-03 — Rename the repo to examsmith
+
+Before: The repo was called gen-exam, which says "generate" while half of the work is reviewing and printing.
+Decision: Rename it to examsmith on GitHub and locally; install and update commands use humorless/examsmith. Records in tests/scenarios and older entries keep the old paths and URLs as they were.
+Reason: The instructor's request of 2026-12-03. GitHub redirects the old name.

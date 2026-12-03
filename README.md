@@ -1,4 +1,4 @@
-# gen-exam: AI-Native Skills for Writing and Reviewing Exams
+# examsmith: AI-Native Skills for Writing and Reviewing Exams
 
 Two Claude Code skills that help an instructor write exam questions with AI and check the assembled paper before it is printed. They work for any course; they were developed on a programming languages course.
 
@@ -62,7 +62,7 @@ Use `/reviewing-exam-papers` after questions have been assembled into a paper, a
 Install via npx:
 
 ```bash
-npx skills install humorless/gen-exam
+npx skills install humorless/examsmith
 ```
 
 This installs both skills: `writing-exam-questions` and `reviewing-exam-papers`. Run inside a project, it installs them into that project's `.claude/skills/`; add `-g` to install them for your user instead.
@@ -72,8 +72,8 @@ This installs both skills: `writing-exam-questions` and `reviewing-exam-papers`.
 To get the latest version, run `update` with the same scope you installed with:
 
 ```bash
-npx skills update -g --source humorless/gen-exam   # installed with -g
-npx skills update -p --source humorless/gen-exam   # installed into a project; run inside that project
+npx skills update -g --source humorless/examsmith   # installed with -g
+npx skills update -p --source humorless/examsmith   # installed into a project; run inside that project
 ```
 
 Without `-g` or `-p`, `update` asks which scope to update, or with `-y` picks the project scope when run inside a project. Updating the wrong scope leaves the other installation unchanged. To check, compare the `commit` recorded for each skill in `~/.agents/.skill-lock.json` (global) or the project's `skills-lock.json` with the latest commit on GitHub.
