@@ -1,3 +1,6 @@
 # Private test material: kept locally, never committed
 tests/fixtures/
 tests/review-rubric.md
+
+# Course materials used for local test runs (copyrighted; never committed)
+*.pdf
