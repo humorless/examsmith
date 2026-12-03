@@ -31,13 +31,13 @@ The workflow comes from writing a midterm with AI: two prompts (list the ideas w
 
 **Instead of** writing exactly the questions asked for, build a bank to select from. This skill:
 
-- Asks the instructor for goals, scope, score split by topic and question type, number of questions, exam conditions and difficulty
+- Asks the instructor for goals, scope, score split by topic and question type, number of questions, exam conditions, difficulty, and whether students write on the paper
 - Lists the ideas worth testing, each with a source (file and printed page number, slide number or video timestamp), and writes "no source" rather than guessing; the instructor confirms the list before questions are written
 - Writes three times the final number of questions, each with answer, why it is worth testing, recommendation, difficulty, source, the misconception behind each distractor, and verification
 - Writes self-contained stems with no page citations, options of similar length, and answers spread evenly over A–D
 - Runs every program in a question, including the ones behind distractors; when the course's support code is missing, runs against a minimal stand-in written from the text and says so
 - Builds an interactive selection page with its bundled script (keep / drop, filters, live counts, score split by points and answer-letter distribution against targets, points per question type) that exports an exam version and an answer version in Markdown; the page is one file that works offline
-- Opens the page as a local file (published as an artifact only on request) with a one-line-per-question list and picks that meet the targets, then stops: the instructor selects, not Claude
+- Opens the page as a local file (published as an artifact only on request) with a one-line-per-question list that marks questions leaking into each other, and picks that meet the targets and include none of those pairs, then stops: the instructor selects, not Claude
 - Writes messages for a first-time instructor: status and next action first, no tool internals
 - Writes the bank, the page and the verification programs to the directory the instructor names, or next to the course materials
 
@@ -112,7 +112,7 @@ flowchart TD
         S --> F["Paper-level review"]
         F -- problems --> G["Edit"]
         G --> F
-        F -- ready --> H["Bundled print script<br/>print-ready HTML / PDF"]
+        F -- ready --> H["Bundled print script<br/>exam PDF and grading copy"]
     end
 ```
 
@@ -121,8 +121,8 @@ flowchart TD
 1. Use `/writing-exam-questions`: confirm the idea inventory it lists, then let it build the bank and the selection page
 2. Keep or drop questions on the selection page (`select.html`), set the points per question and the total, then copy the exam and answer versions back into the chat, or just reply with the IDs you kept
 3. Claude saves the exam and answer versions as files and goes on to `/reviewing-exam-papers` with the answer version (in a new chat, run it yourself and give it the two file paths)
-4. Fix what it reports and run the review again from step 1, not just on the edited questions
-5. Once the review says the paper is ready, make the print version from the exam version (the student version, without answers)
+4. Read the conclusion and decisions in the chat (the full report is saved as `<paper>-review.md`), fix what it reports, and run the review again from step 1, not just on the edited questions
+5. Once the review says the paper is ready, make the print version from the exam version (the student version, without answers) and a grading copy with an answer key from the answer version
 
 ## Validation
 
