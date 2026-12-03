@@ -189,3 +189,9 @@ Reason: Second new-teacher run (2026-12-03): the persona's second wish.
 Before: The review message carried all seven parts (leak table, two students, two distribution tables, other issues, passed checks). In the second new-teacher run the instructor had three decisions to make and had to read six blocks to find them. Suggestion-level items were listed without saying whether to change them, the longest-option count was undefined when all options were equally long, and swapping a question had no stated procedure.
 Decision: Write the full report to `<paper>-review.md`; the message carries the conclusion, the decisions with recommendations, a one-line summary and the report path. Suggestion-level items alone leave the conclusion at 「可以印」, and each says whether to change it. Equal-length options are left out of the longest-option count. A missing or crowded answer letter gets a recommendation. Swapping a question means editing the bank and running `--pick` again.
 Reason: Second new-teacher run (2026-12-03): persona notes and worker notes.
+
+## 2026-12-03 — Ask about answering and printing up front
+
+Before: Where students write and whether to print a grading copy were asked only at print time (added in 1.2.0). In the second new-teacher run the instructor raised it unprompted in the first reply, and a stem said 「定義同課本」 although the definition was printed.
+Decision: Add 「作答與印製」 to the questions asked before anything is written; the print step only asks what is still unknown. Closed-book stems also avoid 「定義同課本」 and 「如上課所示」.
+Reason: Second new-teacher run (2026-12-03): persona and worker notes.
