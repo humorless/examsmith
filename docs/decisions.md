@@ -287,3 +287,9 @@ Reason: Follows from the step-10 decision of 2026-12-03.
 Before: The selection check was step 10, after the fact tables, leak comparison, students, scoring, repetition and distribution.
 Decision: It is the review's first gate, before step 1: coverage, balance and the bank's 「不能一起選」 marks, from the paper and bank meta. Later steps add selection-related problems to the same table; the decision options (swap from the bank, edit, keep) are unchanged. Re-reviews start from the gate.
 Reason: The instructor's request of 2026-12-03.
+
+## 2026-12-03 — First gate: instructor constraints and conflicts without the column
+
+Before: The first gate checked conflicts only through the bank's 「不能一起選」 column. In its test the bank had no such column and the instructor's 「出一題就好」 lived only in the conversation; the worker checked both on its own judgment.
+Decision: The gate checks the instructor's stated constraints item by item, and compares printed code and rules itself when the bank has no 「不能一起選」 column.
+Reason: Verification run of 2026-12-03 (first-gate review).
