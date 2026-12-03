@@ -73,9 +73,20 @@ description: Use when the user asks to write, draft or generate exam, quiz or te
 
 ## 步驟 3：互動選題頁
 
-把題庫做成一個互動頁。有 claude-artifacts 工具時，發佈成 artifact；沒有的話，輸出成一個獨立的 HTML 檔。頁面要包含：
+用這個 skill 附的 `scripts/bank-to-select-html.py` 把題庫轉成一個獨立的 HTML 檔，不要每次自己手寫頁面（需要 Python 3，只用標準函式庫）：
 
-- 每一題的題幹、選項、所有 meta，以及「留」「不留」兩個按鈕。
+```bash
+python3 <這個 skill 的目錄>/scripts/bank-to-select-html.py 題庫.md -o select.html \
+  --keep 33 --total 100 --type-target 選擇=70 --target '課文=70' --target '延伸=5-10'
+```
+
+- 題庫要照步驟 2 的格式：`### Qnnn`、`- 欄位：值` 的 meta、題幹、粗體欄位。選擇題的**答案**以 A–D 開頭，頁面才算得出字母分佈。
+- `--keep` 是最後題數，`--total` 是總分，`--target`／`--type-target` 填老師的分類與題型目標（可以寫範圍，如 `5-10`）。開卷考加 `--open-book`。其他參數見 `--help`。
+- 有 claude-artifacts 工具時，把產生的 HTML 原封不動發佈成 artifact，把連結給老師；沒有的話，打開本機的檔案。
+
+頁面已經做到下列各項；修改產生器時要保留：
+
+- 每一題的題幹、選項、所有 meta，以及「留」「不留」兩個按鈕；可以依題型、分類、章節、推薦、難度、狀態篩選，也可以搜尋。
 - 頁面上方即時顯示：已經留下幾題、各分類的配分比例（與目標並列）、題型比例、正確答案的字母分佈。
 - 選好之後，可以複製出兩份 Markdown：試卷版（題號、配分、題幹、選項）與解答版（再加上答案與所有 meta）。題號依留下的順序重新編號，題幹裡的互相引用也一起更新。
 - 試卷版直接用 reviewing-exam-papers 附的列印工具（`exam-md-to-print-html.py`）的輸入格式：`# 標題`、`總分 N 分`、`## 作答說明`（條列）、`## 選擇`／`## 填充`／`## 問答／計算`，每題寫成 `**N.**（P 分）題幹`，選項是連續的 `(A) …` 行。解答版用同樣的題號與標題，在每題後面加上答案與 meta。

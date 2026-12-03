@@ -36,7 +36,7 @@ The workflow comes from writing a midterm with AI: two prompts (list the ideas w
 - Writes three times the final number of questions, each with answer, why it is worth testing, recommendation, difficulty, source, the misconception behind each distractor, and verification
 - Writes self-contained stems with no page citations, options of similar length, and answers spread evenly over A–D
 - Runs every program in a question, including the ones behind distractors
-- Builds an interactive selection page (keep / drop, live counts, score split and answer-letter distribution) that exports an exam version and an answer version in Markdown
+- Builds an interactive selection page with its bundled script (keep / drop, filters, live counts, score split and answer-letter distribution against targets) that exports an exam version and an answer version in Markdown
 
 Use `/writing-exam-questions` when writing exam, quiz or test questions from course materials, or when building a question bank.
 
@@ -65,9 +65,9 @@ This installs both skills: `writing-exam-questions` and `reviewing-exam-papers`.
 
 ## Quick Start
 
-### 1. Check the Print Requirements (Optional)
+### 1. Check the Requirements
 
-The print version comes from a Python script bundled with reviewing-exam-papers (`scripts/exam-md-to-print-html.py`). It needs Python 3 and nothing else. For a PDF it also needs Google Chrome or Chromium; without one, print the HTML from a browser.
+Both skills bundle a Python script: writing-exam-questions builds the selection page (`scripts/bank-to-select-html.py`), and reviewing-exam-papers builds the print version (`scripts/exam-md-to-print-html.py`). They need Python 3 and nothing else. For a PDF it also needs Google Chrome or Chromium; without one, print the HTML from a browser.
 
 ### 2. Gather the Course Materials
 

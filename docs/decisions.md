@@ -43,3 +43,9 @@ Reason: The instructor asked for the tool to be part of the skill. The margin-fi
 Before: The review skill called the toolsmith tool by an absolute path on the instructor's machine (`~/.local/share/toolsmith/tools/bin/exam-md-to-print-html`). Anyone installing the skills from GitHub would not have it.
 Decision: Copy the tool into `skills/reviewing-exam-papers/scripts/exam-md-to-print-html.py` and call it through `python3`. Only the toolsmith marker in the header comment changed. The decisions log it writes to is the exam project's own `docs/decisions.md`.
 Reason: The skills are published for others. The script is one file that uses only the Python standard library and has no machine-specific paths; Chrome is found from `--chrome`, `$CHROME`, the standard macOS locations or PATH. Calling it through `python3` avoids losing the executable bit, which skill installers may not keep.
+
+## 2026-12-03 — Bundle a generator for the selection page
+
+Before: The writing skill described what the selection page must contain, and the page was written by hand for each bank. The first EoC run produced a page that did not match the one the instructor had used for the EOPL final (no filters, no rendered code, a different layout).
+Decision: Ship `skills/writing-exam-questions/scripts/bank-to-select-html.py`. It parses the bank format of step 2 and writes one self-contained page modeled on the EOPL page: tally with target bands on top, filters and search, rendered cards with all meta, export to the exam and answer Markdown. Targets come from `--target` and `--type-target`.
+Reason: A generator gives every bank the same page the instructor already knows, and keeps the export format in step with the print script. Tested by evaluating the page script in Node on the EoC Ch1 bank: the export of Q001, Q005 and Q006 matched the exam built earlier byte for byte.
