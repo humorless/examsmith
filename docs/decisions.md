@@ -237,3 +237,9 @@ Reason: Comparison with an instructor's earlier exam, and the verification run o
 Before: Options labelled 甲乙丙丁 were left out of the longest-option count; in the verification run the correct option was the longest line of the code block, so the rule hid it. Each partial leak was a decision for the instructor; the run had five, which the worker merged on its own judgment.
 Decision: When options are labels for lines in a code block or table, measure those lines; leave a question out only when the contents are really equal. All partial leaks become one decision in the message, with a recommendation; the details stay in the report.
 Reason: Verification run of 2026-12-03 (review of the second run's first paper).
+
+## 2026-12-03 — Keep generated exam questions out of the repo
+
+Before: tests/baseline/ held the two baseline writer outputs: eight questions with answers on a textbook chapter inside an upcoming exam's scope, public since the first commit.
+Decision: Delete them and remove them from the whole history (filter-branch, force push); tests/results.md keeps the scored table only.
+Reason: The instructor's decision of 2026-12-03 after a scan of every tracked file and all commits for exam content.

@@ -43,4 +43,4 @@ Scenario: `scenarios/write-baseline.txt` (4 questions wanted from two textbook s
 
 Both baselines did run the interpreter, so the skill does not need to argue for execution; it only extends it to distractors.
 
-Baseline outputs for the writer are in `baseline/writer-*-output.md`.
+The baseline outputs are not kept in the repo: their questions fall within a course's exam scope.
