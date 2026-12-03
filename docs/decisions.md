@@ -183,3 +183,9 @@ Reason: Rendered the second run's answer version: key 1A 2B 3A 4C 5 見題後, a
 Before: Suggested picks were checked only against the score split. In the second new-teacher run neither pick contained the concept the instructor had asked for, and the instructor's own pick paired a question that printed a full recursive function with one that asked for one of its patterns; the review caught the leak and two questions had to be swapped.
 Decision: The candidate list gets a 「不能一起選」 column, filled with the leak criterion of reviewing-exam-papers step 3. Each suggested pick must include what the instructor asked to test, meet the score split, and contain no such pair.
 Reason: Second new-teacher run (2026-12-03): the persona's second wish.
+
+## 2026-12-03 — Keep the review message short; the full report goes to a file
+
+Before: The review message carried all seven parts (leak table, two students, two distribution tables, other issues, passed checks). In the second new-teacher run the instructor had three decisions to make and had to read six blocks to find them. Suggestion-level items were listed without saying whether to change them, the longest-option count was undefined when all options were equally long, and swapping a question had no stated procedure.
+Decision: Write the full report to `<paper>-review.md`; the message carries the conclusion, the decisions with recommendations, a one-line summary and the report path. Suggestion-level items alone leave the conclusion at 「可以印」, and each says whether to change it. Equal-length options are left out of the longest-option count. A missing or crowded answer letter gets a recommendation. Swapping a question means editing the bank and running `--pick` again.
+Reason: Second new-teacher run (2026-12-03): persona notes and worker notes.
