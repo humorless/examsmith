@@ -177,3 +177,9 @@ Reason: Re-rendered the second run's paper with `--answer-space 8`: four boxes o
 Before: The printed answer version carried every bank field: bank ID, stars, 值得考, 誘答迷思, 驗證 with long temporary paths, and words like 「替代定義」. The second new-teacher persona could not use it for grading and asked for an answer key on top.
 Decision: New `--answer-key`: an answer key table under the instructions, and after each question only 答案 and 評分建議; no name line, no note. The review skill prints the answer version this way by default; the full meta stays in the Markdown and the bank.
 Reason: Rendered the second run's answer version: key 1A 2B 3A 4C 5 見題後, and none of 題庫編號, 值得考, 誘答迷思, 驗證 or /private/ in the HTML.
+
+## 2026-12-03 — Check leaks before suggesting picks
+
+Before: Suggested picks were checked only against the score split. In the second new-teacher run neither pick contained the concept the instructor had asked for, and the instructor's own pick paired a question that printed a full recursive function with one that asked for one of its patterns; the review caught the leak and two questions had to be swapped.
+Decision: The candidate list gets a 「不能一起選」 column, filled with the leak criterion of reviewing-exam-papers step 3. Each suggested pick must include what the instructor asked to test, meet the score split, and contain no such pair.
+Reason: Second new-teacher run (2026-12-03): the persona's second wish.
