@@ -259,7 +259,10 @@ function buildExam(pick, pts, total, withAnswers) {
       out.push('> 題庫編號：' + q.id + '｜' + q.cat + '｜' + q.topic + '｜難度 ' + q.diff + '｜推薦 ' + q.rec, '>', '> 出處：' + q.src, '');
       for (const [label, key] of [['答案', 'answer'], ['值得考', 'why'], ['誘答迷思', 'distractors'], ['驗證', 'verify'], ['評分建議', 'grading']]) {
         const v = q[key];
-        if (v) out.push('**' + label + '：**' + (v.includes('\n') ? '\n\n' : '') + fixRefs(v, map), '');
+        // Renumber references only where they point at the paper (answer, grading); the other
+        // fields talk about the bank, so they keep the bank IDs (e.g. to match verify scripts).
+        const text = (key === 'answer' || key === 'grading') ? fixRefs(v, map) : v;
+        if (v) out.push('**' + label + '：**' + (v.includes('\n') ? '\n\n' : '') + text, '');
       }
     }
   }
@@ -467,7 +470,8 @@ def build_exam(questions: list, picked: set, pts: dict, total: str, exam_title: 
                                ("驗證", "verify"), ("評分建議", "grading")]:
                 v = q[key]
                 if v:
-                    out += ["**" + label + "：**" + ("\n\n" if "\n" in v else "") + fix_refs(v), ""]
+                    text = fix_refs(v) if key in ("answer", "grading") else v
+                    out += ["**" + label + "：**" + ("\n\n" if "\n" in v else "") + text, ""]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip() + "\n"
 
 

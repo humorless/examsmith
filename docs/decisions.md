@@ -153,3 +153,9 @@ Reason: Worker notes from the new-teacher run (2026-12-03).
 Before: The inventory asked whether a concept was taught in class, which a textbook-only course cannot answer; essay questions had to come from exercises even when none were in scope; the bank template put `### Qnnn` straight under `# title` (markdownlint MD001); verification paths were relative; edits made to the paper after review did not reach the bank.
 Decision: Textbook-only courses fill that column with how fully the book explains the concept; without usable exercises, rewrite examples from the text and tell the instructor; the bank file is `# 題庫` / `## 觀念盤點` / `## 題目` / `### Qnnn`; verification gives full paths; edits after review go back to the same question in the bank.
 Reason: Worker notes from the new-teacher run (2026-12-03). The generator reads a bank with the new headings (3 questions found) and markdownlint passes on it.
+
+## 2026-12-03 — Keep bank IDs in the meta fields of the answer version
+
+Before: The export rewrote every Qnnn in the answer version to 「第 N 題」, including the 驗證 field. In the second new-teacher run the verification script printed bank IDs, so the answer version no longer matched it.
+Decision: Rewrite references only in the stem, 答案 and 評分建議 (the parts that talk about the paper); keep bank IDs in 值得考, 誘答迷思 and 驗證. Same rule in the page script and in `--pick`.
+Reason: Checked on a synthetic bank with a Qnnn reference in both 評分建議 and 驗證: grading says 「第 2 題」, verification keeps Q001, and the page export equals `--pick`.
