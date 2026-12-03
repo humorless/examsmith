@@ -231,3 +231,9 @@ Reason: On the second run's bank, Q004,Q005,Q007,Q010,Q014 prints 40/40/20, 選�
 Before: The column listed only leaking pairs. The instructor's midterm meta also marks pairs that test the same thing (「與 E45 重疊，二選一」), and in the verification run the worker treated 「出一題就好」 as a two-way choice on its own judgment.
 Decision: The column lists leaking candidates by ID and duplicates as 「題號（重複）」; a concept the instructor wants tested once makes its questions duplicates of each other. Suggested picks contain neither.
 Reason: Instructor's midterm meta (question 10) and the verification run of 2026-12-03.
+
+## 2026-12-03 — Option lengths in code blocks; one decision for partial leaks
+
+Before: Options labelled 甲乙丙丁 were left out of the longest-option count; in the verification run the correct option was the longest line of the code block, so the rule hid it. Each partial leak was a decision for the instructor; the run had five, which the worker merged on its own judgment.
+Decision: When options are labels for lines in a code block or table, measure those lines; leave a question out only when the contents are really equal. All partial leaks become one decision in the message, with a recommendation; the details stay in the report.
+Reason: Verification run of 2026-12-03 (review of the second run's first paper).
