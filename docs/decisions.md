@@ -195,3 +195,9 @@ Reason: Second new-teacher run (2026-12-03): persona notes and worker notes.
 Before: Where students write and whether to print a grading copy were asked only at print time (added in 1.2.0). In the second new-teacher run the instructor raised it unprompted in the first reply, and a stem said 「定義同課本」 although the definition was printed.
 Decision: Add 「作答與印製」 to the questions asked before anything is written; the print step only asks what is still unknown. Closed-book stems also avoid 「定義同課本」 and 「如上課所示」.
 Reason: Second new-teacher run (2026-12-03): persona and worker notes.
+
+## 2026-12-03 — Distractors must not give themselves away
+
+Before: The writing skill only asked for options of similar length. The instructor's midterm meta records a fix where all three distractors carried absolute words (一定／不必／省略) and could be eliminated unread; the second new-teacher run had distractors with an obviously false 「因為…」. Nothing asked for a strong distractor.
+Decision: Writing: no absolute words or self-refuting reasons in distractors; at least one strong distractor (true elsewhere in the course, or one step from the commonest misconception), marked in 誘答迷思. Review: the test-wise student also eliminates by absolute words and false reasons, reported per question.
+Reason: Comparison with the instructor's midterm meta (questions 2 and 12) and the second run's question 1.
