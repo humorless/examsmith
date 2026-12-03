@@ -2,7 +2,7 @@
 
 Two Claude Code skills that help an instructor write exam questions with AI and check the assembled paper before it is printed. They work for any course; they were developed on a programming languages course.
 
-> **Version 1.5.0** — the review goes back to the selection: when a problem comes from the picks, it offers to swap in unselected bank questions or edit the questions. See [Changelog](#changelog).
+> **Version 1.5.0** — the review checks the selection first, including the instructor's stated constraints: when a problem comes from the picks, it offers to swap in unselected bank questions or edit the questions. See [Changelog](#changelog).
 
 ## Why These Skills?
 
@@ -53,7 +53,7 @@ Use `/writing-exam-questions` when writing exam, quiz or test questions from cou
 - Checks scoring: the total, points per blank, points per category against the target, grading notes, and coverage of each course goal
 - Reports a concept-repetition table and a table of questions and points per chapter or lecture, including units in scope with no question
 - Once the paper passes, produces print-ready A4 HTML and PDF of the exam (name line; answer boxes and per-part writing lines when students write on the paper) and a grading copy with an answer key, and checks every page
-- Checks the selection first (coverage, balance, conflicts marked in the bank), and traces later problems back to it; when swapping or rewriting a few questions would fix it, offers to pick replacements from the unselected bank questions (checked for leaks, with the new shares computed) or to edit the questions
+- Checks the selection first (coverage, balance, the instructor's stated constraints, conflicts marked in the bank or found by comparing printed code), and traces later problems that need swapping or rewriting questions back to it; when swapping or rewriting a few questions would fix it, offers to pick replacements from the unselected bank questions (checked for leaks, with the new shares computed) or to edit the questions
 - Saves the full review to a file and tells the instructor only the conclusion and the decisions to make
 
 Use `/reviewing-exam-papers` after questions have been assembled into a paper, after each round of edits, and before printing.
