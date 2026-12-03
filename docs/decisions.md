@@ -49,3 +49,9 @@ Reason: The skills are published for others. The script is one file that uses on
 Before: The writing skill described what the selection page must contain, and the page was written by hand for each bank. The first EoC run produced a page that did not match the one the instructor had used for the EOPL final (no filters, no rendered code, a different layout).
 Decision: Ship `skills/writing-exam-questions/scripts/bank-to-select-html.py`. It parses the bank format of step 2 and writes one self-contained page modeled on the EOPL page: tally with target bands on top, filters and search, rendered cards with all meta, export to the exam and answer Markdown. Targets come from `--target` and `--type-target`.
 Reason: A generator gives every bank the same page the instructor already knows, and keeps the export format in step with the print script. Tested by evaluating the page script in Node on the EoC Ch1 bank: the export of Q001, Q005 and Q006 matched the exam built earlier byte for byte.
+
+## 2026-12-03 — Say where the outputs go
+
+Before: The writing skill did not say where the bank, the selection page and the verification programs are written. In the EoC run the instructor had to name the directory.
+Decision: Write them to the directory the instructor names, or else next to the course materials, and list every path at the end.
+Reason: Observed friction in the EoC Ch1 run (the instructor had to add "考題要出在 eoc-test 的目錄").
