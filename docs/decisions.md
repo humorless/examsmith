@@ -255,3 +255,9 @@ Reason: The instructor's request of 2026-12-03. GitHub redirects the old name.
 Before: The review checked closed-book citations, dangling references and student-version labels, but not whether the instructor's answer conventions reached the paper. In the 1.4.0 verification the paper had been assembled without `--instruction`; the worker caught it on its own reading of the writing skill.
 Decision: Step 5 checks that every agreed convention is in 作答說明 and that grading notes follow it; a missing one is a must-fix with a known fix, not a decision.
 Reason: Verification run of 2026-12-03 (review with 1.4.0).
+
+## 2026-12-03 — Ties for the longest option
+
+Before: The rule said the correct option must not be the longest. In the 1.4.0 bank one correct option tied with a distractor for longest, which the rule did not catch, and the review counted only a unique longest.
+Decision: The correct option must not tie for longest either. The longest-option count gives a tie 1 ÷ (number of tied options).
+Reason: Verification run of 2026-12-03 (bank written with 1.4.0, question Q008).
