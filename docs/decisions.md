@@ -171,3 +171,9 @@ Reason: Checked on the second run's bank: the page export equals `--pick` with `
 Before: With `--answer-space`, choice questions had nowhere to write the answer, and an essay with parts (a)(b)(c) got all its lines after the last part; in the second new-teacher run part (a) sat on page 1 and every line on page 2.
 Decision: With `--answer-space`, each choice question gets an answer box under its number, and the lines of a 問答／計算 question are split over its parts (at least 2 each) and placed right after each part; a part and its lines stay together.
 Reason: Re-rendered the second run's paper with `--answer-space 8`: four boxes on page 1; (a), (b) and (c) each followed by 3 lines.
+
+## 2026-12-03 — A grading copy of the answer version
+
+Before: The printed answer version carried every bank field: bank ID, stars, 值得考, 誘答迷思, 驗證 with long temporary paths, and words like 「替代定義」. The second new-teacher persona could not use it for grading and asked for an answer key on top.
+Decision: New `--answer-key`: an answer key table under the instructions, and after each question only 答案 and 評分建議; no name line, no note. The review skill prints the answer version this way by default; the full meta stays in the Markdown and the bank.
+Reason: Rendered the second run's answer version: key 1A 2B 3A 4C 5 見題後, and none of 題庫編號, 值得考, 誘答迷思, 驗證 or /private/ in the HTML.

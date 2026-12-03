@@ -60,6 +60,10 @@ options:
   --answer-note TEXT    bullet inserted after the first instruction bullet
                         (default "所有答案請寫在答案卷上，本試題卷上的空格僅為示意。")
   --no-answer-note      do not insert that bullet
+  --answer-key          for the answer version: print a grading copy with an
+                        answer key table on top and, after each question, only
+                        **答案** and **評分建議** (the "> ..." meta, 值得考,
+                        誘答迷思 and 驗證 are left out); no name line, no note
   --no-name-field       leave out the 姓名 / 學號 line under the title
   --answer-space LINES  for students who answer on the paper itself: leave
                         LINES ruled lines after each question in the 問答 / 計算
@@ -117,6 +121,8 @@ TABLE_CSS = """
 table{border-collapse:collapse;margin:.15em 0 .3em;font-size:.92em;line-height:1.3;break-inside:avoid}
 th,td{border:1px solid #888;padding:.05em .5em;text-align:left;vertical-align:top}
 th{font-weight:700;background:#f2f2f2}
+table.key{margin:.4em 0 .6em}
+table.key td{text-align:center;min-width:2.2em}
 """
 
 
@@ -204,6 +210,48 @@ def split_parts(lines):
     return segs
 
 
+KEEP_FIELD_RE = re.compile(r"^\*\*(答案|評分建議)[：:]?\*\*")
+DROP_FIELD_RE = re.compile(r"^\*\*(值得考|誘答迷思|驗證)[：:]?\*\*")
+LETTER_RE = re.compile(r"^\(?([A-E])\)?(\s|$|[，。,.、])")
+
+
+def grading_copy(md):
+    """For --answer-key: drop the bank meta (> lines, 值得考, 誘答迷思, 驗證) from an answer
+    version, keep 答案 and 評分建議, and collect each question's answer for the key table."""
+    out, key = [], []
+    skip = False
+    in_fence = None
+    want_answer = False
+    for line in md.replace("\r\n", "\n").split("\n"):
+        s = line.strip()
+        if in_fence is None:
+            qm = Q_RE.match(s)
+            if qm or s.startswith("## ") or KEEP_FIELD_RE.match(s):
+                skip = False
+            if qm:
+                key.append([qm.group(1), ""])
+            if DROP_FIELD_RE.match(s):
+                skip = True
+            if s.startswith(">") and not skip:
+                in_fence = track_fence(s, in_fence)
+                continue
+            am = re.match(r"^\*\*答案[：:]?\*\*[：:]?\s*(.*)$", s)
+            if am and key:
+                want_answer = not am.group(1)
+                key[-1][1] = am.group(1)
+            elif want_answer and s and key:
+                key[-1][1] = s
+                want_answer = False
+        if not skip:
+            out.append(line)
+        in_fence = track_fence(s, in_fence)
+    cells = []
+    for num, ans in key:
+        m = LETTER_RE.match(ans)
+        cells.append((num, m.group(1) if m else "見題後"))
+    return "\n".join(out), cells
+
+
 def ruled(n):
     return '<div class="space">' + '<div class="ln"></div>' * n + "</div>"
 
@@ -285,7 +333,7 @@ def track_fence(s, in_fence):
 
 
 def convert(md, long_points, answer_note, font_size="10pt", margin="12mm 14mm", answer_space=0,
-            name_field=True):
+            name_field=True, key_cells=None):
     lines = md.replace("\r\n", "\n").split("\n")
     title = None
     pre = []
@@ -340,6 +388,9 @@ def convert(md, long_points, answer_note, font_size="10pt", margin="12mm 14mm", 
             if other:
                 body += render_body(other, "instructions")
             body += "<ul>" + "".join(items) + "</ul></section>"
+            if key_cells:
+                body += ('<table class="key"><tr><th>題號</th>' + "".join("<td>%s</td>" % esc(n) for n, _ in key_cells)
+                         + "</tr><tr><th>答案</th>" + "".join("<td>%s</td>" % esc(a) for _, a in key_cells) + "</tr></table>")
         else:
             qsections.append((name, sl))
 
@@ -380,7 +431,7 @@ def convert(md, long_points, answer_note, font_size="10pt", margin="12mm 14mm", 
     if count == 0:
         die("no questions found. Each question must start with a line like '**1.**（3 分）stem text'.")
 
-    css = squash(CSS) + (squash(TABLE_CSS) if "<table>" in body else "")
+    css = squash(CSS) + (squash(TABLE_CSS) if "<table" in body else "")
     css = css.replace("@page{size:A4;margin:12mm 14mm}", "@page{size:A4;margin:%s}" % margin, 1)
     css = css.replace("font-size:10pt;", "font-size:%s;" % font_size, 1)
     doc = (
@@ -443,6 +494,7 @@ def main(argv):
     note_given = False
     answer_space = 0
     name_field = True
+    answer_key = False
     it = iter(argv)
     for a in it:
         def val():
@@ -479,6 +531,8 @@ def main(argv):
         elif a == "--no-answer-note":
             answer_note = None
             note_given = True
+        elif a == "--answer-key":
+            answer_key = True
         elif a == "--no-name-field":
             name_field = False
         elif a == "--answer-space":
@@ -499,9 +553,15 @@ def main(argv):
         md = sys.stdin.read() if inp == "-" else open(inp, encoding="utf-8").read()
     except OSError as e:
         die("cannot read %s: %s" % (inp, e.strerror))
+    key_cells = None
+    if answer_key:
+        md, key_cells = grading_copy(md)
+        name_field = False
+        if not note_given:
+            answer_note = None
     if answer_space and not note_given:
         answer_note = "請直接在本試卷上作答。"
-    doc, count = convert(md, long_points, answer_note, font_size, margin, answer_space, name_field)
+    doc, count = convert(md, long_points, answer_note, font_size, margin, answer_space, name_field, key_cells)
     if out:
         with open(out, "w", encoding="utf-8") as f:
             f.write(doc)
