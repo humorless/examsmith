@@ -104,9 +104,10 @@ flowchart TD
         B -- instructor confirms --> C["Over-generate 3x<br/>answer, rationale, recommendation, difficulty, distractors, verification"]
         C --> D["Interactive selection page<br/>(bundled script)"]
     end
-    D -- Claude stops here --> E["Instructor selects, exports exam and answer versions"]
+    D -- Claude stops here --> E["Instructor selects:<br/>pastes both versions or replies with IDs"]
+    E --> S["Claude saves exam.md and exam-answers.md"]
     subgraph R["reviewing-exam-papers"]
-        E --> F["Paper-level review"]
+        S --> F["Paper-level review"]
         F -- problems --> G["Edit"]
         G --> F
         F -- ready --> H["Bundled print script<br/>print-ready HTML / PDF"]
@@ -117,7 +118,7 @@ flowchart TD
 
 1. Use `/writing-exam-questions`: confirm the idea inventory it lists, then let it build the bank and the selection page
 2. Keep or drop questions on the selection page (`select.html`), set the points per question and the total, then copy the exam and answer versions back into the chat, or just reply with the IDs you kept
-3. Use `/reviewing-exam-papers` on the answer version
+3. Claude saves the exam and answer versions as files and goes on to `/reviewing-exam-papers` with the answer version (in a new chat, run it yourself and give it the two file paths)
 4. Fix what it reports and run the review again from step 1, not just on the edited questions
 5. Once the review says the paper is ready, make the print version from the exam version (the student version, without answers)
 
@@ -144,7 +145,8 @@ Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its
 
 - **writing-exam-questions**
   - Bundled `scripts/bank-to-select-html.py`: builds the selection page from the bank (filters, target bands, offline, system fonts)
-  - Stops after the selection page until the instructor selects
+  - Opens the selection page locally (artifact only on request) and stops until the instructor selects
+  - `--pick` builds the exam and answer files from question IDs; after selection the files are saved and the review starts without another prompt
   - Outputs go to the directory the instructor names, or next to the course materials
   - Sources cite printed page numbers; missing course support code is replaced by a stated stand-in
   - Bank template: blank line after the question heading

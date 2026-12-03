@@ -97,3 +97,9 @@ Reason: The page is one offline file, so the local copy is enough, and publishin
 Before: The selection page was the only way to turn a selection into the exam and answer Markdown. When the instructor replied with question IDs only, the agent had to assemble the paper by hand (in the EoC run, through an ad-hoc Node harness).
 Decision: Add `--pick IDS --points P --total N --exam EXAM.md --answers ANSWERS.md` to `bank-to-select-html.py`. `build_exam()` in Python mirrors `buildExam()` in the page script; both carry a comment to keep them in step. Unknown IDs stop with an error, and a points total that differs from `--total` prints a warning.
 Reason: Either way of returning a selection now yields the same files. Checked on a synthetic bank (choice, fill-in and essay questions; a Qnnn cross-reference; a stem that starts with a code block; open book; 2.5 points): the Python output and the page export were identical for both versions.
+
+## 2026-12-03 — Save the selection and hand off to the review
+
+Before: The writing skill ended with "the paper must be reviewed with reviewing-exam-papers". It did not say where the selected paper goes or who starts the review, so an instructor new to the workflow could be left with Markdown in the chat and no next step.
+Decision: After the instructor returns a selection (pasted Markdown or IDs), save `<name>-exam.md` and `<name>-exam-answers.md` in the output directory, using `--pick` for IDs, then load reviewing-exam-papers on the answer version without waiting for another prompt, carrying over the exam conditions and targets. In a new chat the instructor runs `/reviewing-exam-papers` with the two paths. Two rows added to the common-mistakes table.
+Reason: The instructor asked for a flow that carries someone who is not the author from bank to print. The print script reads files, so the paper has to be saved before the review can end in a print version.
