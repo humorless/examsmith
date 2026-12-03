@@ -213,3 +213,9 @@ Reason: Comparison with the instructor's midterm meta (questions 8, 9 and 18).
 Before: The bank template asked for 評分建議 only on essay questions. The instructor's midterm gives fill-in questions grading notes too: points per blank, accepted alternatives (「not robust 也給分」) and what a half answer earns.
 Decision: Fill-in questions also carry 評分建議 with points per blank, accepted alternatives and partial credit; the review checks it.
 Reason: Comparison with the instructor's midterm meta (questions 20, 22, 25).
+
+## 2026-12-03 — Answer conventions in the instructions
+
+Before: The exported instructions had only the number of questions, the time and 閉卷. The instructor's midterm also states accepted answer forms (「7 或 (num-val 7) 皆可」), that pseudo-Racket is fine, and partial credit for correct work with a wrong number.
+Decision: Ask for answer conventions up front; `--instruction TEXT` (repeatable, page and `--pick`) adds each as a line of 作答說明.
+Reason: Checked on the second run's bank: two `--instruction` lines appear after 閉卷作答, and the page export equals `--pick`.

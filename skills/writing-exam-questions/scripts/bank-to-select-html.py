@@ -16,6 +16,8 @@ usage: python3 bank-to-select-html.py BANK.md [-o SELECT.html] [--title TITLE] [
   --target         category target as a share of points, e.g. --target 'EOPL 課文=70' --target 'Lisp=5-10'
   --type-target    question-type target as a share of points, e.g. --type-target 選擇=70
   --minutes N      add "考試時間 N 分鐘。" to the exam instructions
+  --instruction T  add the line T to the exam instructions; repeat for more lines
+                   (e.g. accepted answer forms, partial credit, pseudo-code)
   --open-book      do not add "閉卷作答" to the exam instructions
   --pick IDS       build the paper from these question IDs (comma-separated) without
                    the page; writes --exam (student version) and --answers (with
@@ -248,7 +250,7 @@ function buildExam(pick, pts, total, withAnswers) {
   kept.forEach((q, i) => { map[q.id] = i + 1; });
   const out = ['# ' + CONF.examTitle + (withAnswers ? '（解答）' : ''), '', '總分 ' + total + ' 分', '', '## 作答說明', '',
     '- 本試卷共 ' + kept.length + ' 題。', ...(CONF.minutes ? ['- 考試時間 ' + CONF.minutes + ' 分鐘。'] : []),
-    ...(CONF.closedBook ? ['- 閉卷作答。'] : []), ''];
+    ...(CONF.closedBook ? ['- 閉卷作答。'] : []), ...(CONF.instructions || []).map(s => '- ' + s), ''];
   let section = null;
   for (const q of kept) {
     const s = sectionOf(q);
@@ -442,7 +444,7 @@ def section_rank(q: dict) -> int:
 
 
 def build_exam(questions: list, picked: set, pts: dict, total: str, exam_title: str,
-               closed: bool, with_answers: bool, minutes: str = "") -> str:
+               closed: bool, with_answers: bool, minutes: str = "", notes: "list[str] | tuple[str, ...]" = ()) -> str:
     """Python twin of buildExam() in LOGIC; keep the two in step. pts maps a question type
     to its points, with "*" for every other type."""
     kept = sorted([q for q in questions if q["id"] in picked], key=section_rank)
@@ -453,7 +455,7 @@ def build_exam(questions: list, picked: set, pts: dict, total: str, exam_title: 
 
     out = ["# " + exam_title + ("（解答）" if with_answers else ""), "", "總分 " + total + " 分", "",
            "## 作答說明", "", "- 本試卷共 %d 題。" % len(kept)] + (["- 考試時間 %s 分鐘。" % minutes] if minutes else []) + \
-        (["- 閉卷作答。"] if closed else []) + [""]
+        (["- 閉卷作答。"] if closed else []) + ["- " + s for s in notes] + [""]
     section = None
     for q in kept:
         s = section_of(q)
@@ -489,6 +491,7 @@ def main(argv: list) -> int:
     pick: list = []
     exam_out = answers_out = None
     minutes = ""
+    notes: list = []
     it = iter(argv)
     for a in it:
         if a in ("-h", "--help"):
@@ -515,6 +518,8 @@ def main(argv: list) -> int:
                 answers_out = next(it)
             elif a == "--minutes":
                 minutes = str(int(next(it)))
+            elif a == "--instruction":
+                notes.append(next(it).strip())
             elif a == "--open-book":
                 closed = False
             elif a in ("--target", "--type-target"):
@@ -576,7 +581,7 @@ def main(argv: list) -> int:
         lede = "".join(parts)
     conf = {"keep": keep, "catTargets": cat_t, "typeTargets": type_t, "examTitle": exam_title,
             "closedBook": closed, "storageKey": title, "points": page_points, "pointTypes": types,
-            "minutes": minutes}
+            "minutes": minutes, "instructions": notes}
     data = json.dumps({"title": title, "questions": [to_page_question(q) for q in bank["questions"]]},
                       ensure_ascii=False).replace("</", "<\\/")
     page = PAGE % {
@@ -595,7 +600,7 @@ def main(argv: list) -> int:
         for path, full in ((exam_out, False), (answers_out, True)):
             if path:
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write(build_exam(page_qs, set(pick), pmap, total, exam_title, closed, full, minutes))
+                    f.write(build_exam(page_qs, set(pick), pmap, total, exam_title, closed, full, minutes, notes))
                 sys.stderr.write("bank-to-select-html: wrote %s (%d questions, %s points, total %s)\n"
                                  % (path, len(pick), js_num(sum(each)), total))
         if js_num(sum(each)) != total:
