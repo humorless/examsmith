@@ -60,16 +60,16 @@ description: Use when an exam paper, quiz or test has been assembled from select
 
 ## 列印版
 
-審查結論是「可以印」，而且老師要列印版時，用 `exam-md-to-print-html`（toolsmith 工具，路徑 `/Users/laurencechen/.local/share/toolsmith/tools/bin/exam-md-to-print-html`）產生：
+審查結論是「可以印」，而且老師要列印版時，用這個 skill 附的 `scripts/exam-md-to-print-html.py` 產生（需要 Python 3，只用標準函式庫）：
 
 ```bash
-/Users/laurencechen/.local/share/toolsmith/tools/bin/exam-md-to-print-html exam-test.md -o exam-test-print.html --pdf exam-test-print.pdf
+python3 <這個 skill 的目錄>/scripts/exam-md-to-print-html.py exam-test.md -o exam-test-print.html --pdf exam-test-print.pdf
 ```
 
-- 輸入必須是學生版，格式見工具的 `--help`：`# 標題`、`總分 N 分`、`## 作答說明`、`## 選擇` 等大題，每題寫成 `**N.**（P 分）題幹`，選項是連續的 `(A) …` 行。
-- 工具會在 stderr 印出頁數。如果最後一頁只有幾行，先縮小邊界（`--margin`），不夠再縮小字級（`--font-size`），每試一次都記下頁數。
-- 最後用的參數與頁數，記到 `docs/decisions.md`。
-- 找不到這個工具時，明確告訴老師，不要自己另寫一個轉換程式。
+- 輸入必須是學生版，格式見 `--help`：`# 標題`、`總分 N 分`、`## 作答說明`、`## 選擇` 等大題，每題寫成 `**N.**（P 分）題幹`，選項是連續的 `(A) …` 行。
+- `--pdf` 需要 Google Chrome 或 Chromium；找不到時，只輸出 HTML，請老師用瀏覽器列印。
+- 工具會在 stderr 印出 PDF 的頁數。如果最後一頁只有幾行，先縮小邊界（`--margin`），不夠再縮小字級（`--font-size`），每試一次都記下頁數。
+- 最後用的參數與頁數，記到專案的 `docs/decisions.md`（沒有這個檔就告訴老師）。
 
 ## 修改之後
 

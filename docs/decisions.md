@@ -32,6 +32,14 @@ Reason: The instructor asked for both checks. In the v2 runs both tables appeare
 
 ## 2026-12-03 — Use exam-md-to-print-html for the print version
 
+Superseded by: 2026-12-03 — Bundle the print script in the review skill
+
 Before: The skills did not mention a print version. The instructor had used the toolsmith tool `exam-md-to-print-html` for an earlier print layout.
 Decision: The review skill calls the tool by absolute path once a paper passes review. The tool is not on PATH. To save a page, the skill shrinks the margin first, then the font size, and records the chosen flags here. The selection page in the writing skill exports the exam version in the tool's input format.
 Reason: The instructor asked for the tool to be part of the skill. The margin-first order and the record-the-flags rule come from the instructor's earlier print layout.
+
+## 2026-12-03 — Bundle the print script in the review skill
+
+Before: The review skill called the toolsmith tool by an absolute path on the instructor's machine (`~/.local/share/toolsmith/tools/bin/exam-md-to-print-html`). Anyone installing the skills from GitHub would not have it.
+Decision: Copy the tool into `skills/reviewing-exam-papers/scripts/exam-md-to-print-html.py` and call it through `python3`. Only the toolsmith marker in the header comment changed. The decisions log it writes to is the exam project's own `docs/decisions.md`.
+Reason: The skills are published for others. The script is one file that uses only the Python standard library and has no machine-specific paths; Chrome is found from `--chrome`, `$CHROME`, the standard macOS locations or PATH. Calling it through `python3` avoids losing the executable bit, which skill installers may not keep.

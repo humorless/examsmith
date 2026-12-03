@@ -49,7 +49,7 @@ Use `/writing-exam-questions` when writing exam, quiz or test questions from cou
 - Checks closed-book citations, dangling references ("same as above"), and labels that must not reach the student version
 - Checks scoring: the total, points per blank, points per category against the target, grading notes, and coverage of each course goal
 - Reports a concept-repetition table and a table of questions and points per chapter or lecture, including units in scope with no question
-- Produces the print version with `exam-md-to-print-html` once the paper passes
+- Produces a print-ready A4 HTML (and optionally a PDF) with its bundled script once the paper passes
 
 Use `/reviewing-exam-papers` after questions have been assembled into a paper, after each round of edits, and before printing.
 
@@ -65,9 +65,9 @@ This installs both skills: `writing-exam-questions` and `reviewing-exam-papers`.
 
 ## Quick Start
 
-### 1. Install the Print Tool (Optional)
+### 1. Check the Print Requirements (Optional)
 
-The print version uses the toolsmith tool `exam-md-to-print-html`. The skill calls it at `~/.local/share/toolsmith/tools/bin/exam-md-to-print-html`; if yours is elsewhere, change the path in `skills/reviewing-exam-papers/SKILL.md`.
+The print version comes from a Python script bundled with reviewing-exam-papers (`scripts/exam-md-to-print-html.py`). It needs Python 3 and nothing else. For a PDF it also needs Google Chrome or Chromium; without one, print the HTML from a browser.
 
 ### 2. Gather the Course Materials
 
@@ -96,7 +96,7 @@ flowchart TD
         E --> F["Paper-level review"]
         F -- problems --> G["Edit"]
         G --> F
-        F -- ready --> H["exam-md-to-print-html<br/>print-ready HTML / PDF"]
+        F -- ready --> H["Bundled print script<br/>print-ready HTML / PDF"]
     end
 ```
 
@@ -132,7 +132,7 @@ Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its
 - **writing-exam-questions**: initial release
   - Idea inventory with sources, 3× over-generation, per-question meta, verification, interactive selection page
 - **reviewing-exam-papers**: initial release
-  - Leak table, two simulated students, closed-book and scoring checks, concept-repetition and material-distribution tables, print version via `exam-md-to-print-html`
+  - Leak table, two simulated students, closed-book and scoring checks, concept-repetition and material-distribution tables, bundled print script (`exam-md-to-print-html.py`)
 
 ## License
 
