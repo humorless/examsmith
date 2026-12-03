@@ -103,3 +103,9 @@ Reason: Either way of returning a selection now yields the same files. Checked o
 Before: The writing skill ended with "the paper must be reviewed with reviewing-exam-papers". It did not say where the selected paper goes or who starts the review, so an instructor new to the workflow could be left with Markdown in the chat and no next step.
 Decision: After the instructor returns a selection (pasted Markdown or IDs), save `<name>-exam.md` and `<name>-exam-answers.md` in the output directory, using `--pick` for IDs, then load reviewing-exam-papers on the answer version without waiting for another prompt, carrying over the exam conditions and targets. In a new chat the instructor runs `/reviewing-exam-papers` with the two paths. Two rows added to the common-mistakes table.
 Reason: The instructor asked for a flow that carries someone who is not the author from bank to print. The print script reads files, so the paper has to be saved before the review can end in a print version.
+
+## 2026-12-03 — Points per question type
+
+Before: The selection page and `--pick` took one points value for every question, and the category and type bars counted questions. In the new-teacher run the instructor wanted 8 points per choice question and 18 for the essay, with a 40/40/20 split by points; the agent had to patch the paper by hand, the tool warned that the total did not match, and the page shares did not match the instructor's split.
+Decision: `--points` takes one number or `TYPE=P,...` (e.g. `選擇=8,問答=18`). The page shows one points box per question type, the export uses them, and the type and category bars show shares of points ("n 題・x 分・p%"). `--target` and `--type-target` are shares of points.
+Reason: Checked: Python `--pick` and the page export were identical for mixed points (8/4/18), one value for all, and the new-teacher bank (Q005, Q006, Q009, Q011, Q013 at 8/8/8/8/18 = 50). A type with no points stops `--pick` with an error.

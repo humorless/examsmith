@@ -86,7 +86,7 @@ python3 <這個 skill 的目錄>/scripts/bank-to-select-html.py 題庫.md -o sel
 ```
 
 - 題庫要照步驟 2 的格式：`### Qnnn`、`- 欄位：值` 的 meta、題幹、粗體欄位。選擇題的**答案**以 A–D 開頭，頁面才算得出字母分佈。
-- `--keep` 是最後題數，`--total` 是總分，`--target`／`--type-target` 填老師的分類與題型目標（可以寫範圍，如 `5-10`）。開卷考加 `--open-book`。其他參數見 `--help`。
+- `--keep` 是最後題數，`--total` 是總分，`--points` 是每題分數：全部同分寫一個數字，不同題型不同分就寫 `選擇=8,問答=18`。`--target`／`--type-target` 填老師的分類與題型目標，以**分數**比例計（可以寫範圍，如 `5-10`）。開卷考加 `--open-book`。其他參數見 `--help`。
 - 產生後直接在老師的瀏覽器打開這個本機檔案（例如 macOS 用 `open select.html`），並告訴老師它的完整路徑。頁面不連網路，離線也能用。老師要求時，才把這個 HTML 原封不動發佈成 artifact。
 
 頁面已經做到下列各項；修改產生器時要保留：
@@ -110,10 +110,10 @@ python3 <這個 skill 的目錄>/scripts/bank-to-select-html.py 題庫.md -o sel
 
   ```bash
   python3 <這個 skill 的目錄>/scripts/bank-to-select-html.py 題庫.md --pick Q001,Q005,Q006 \
-    --points 10 --total 30 --exam <名稱>-exam.md --answers <名稱>-exam-answers.md
+    --points 選擇=8,問答=18 --total 50 --exam <名稱>-exam.md --answers <名稱>-exam-answers.md
   ```
 
-  開卷考加 `--open-book`。stderr 出現「分數合計和總分不符」的警告，或某個題號不在題庫裡時，告訴老師，不要自己補。各題分數不同時，先用最常見的分數產生，再改個別題的分數，並告訴老師改了哪幾題。
+  開卷考加 `--open-book`。stderr 出現「分數合計和總分不符」的警告，或某個題號不在題庫裡時，告訴老師，不要自己補。同一題型裡個別題目分數不同時，先用該題型最常見的分數產生，再改那幾題，並告訴老師改了哪幾題。
 
 存好後，**不必等老師另外下指令**，接著載入 reviewing-exam-papers（Claude Code 裡用 Skill 工具），把解答版交給它審。考場條件、總分、配分目標與課程目標，都從這次對話帶過去，不要再問一次老師已經回答過的事。審查通過後，用試卷版產生列印版。
 

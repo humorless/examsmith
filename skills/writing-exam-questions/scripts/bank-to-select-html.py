@@ -9,10 +9,12 @@ usage: python3 bank-to-select-html.py BANK.md [-o SELECT.html] [--title TITLE] [
            [--pick Q001,Q005,... --exam EXAM.md --answers ANSWERS.md]
 
   --keep N         how many questions the paper needs (default: a third of the bank)
-  --points P       points per question in the export (default: total / keep)
+  --points P       points per question: one number for all, or per question type,
+                   e.g. --points 選擇=8,問答=18 (default: total / keep for all).
+                   The page starts with these values and can change them.
   --total N        total score of the paper (default 100)
-  --target         category target, e.g. --target 'EOPL 課文=70' --target 'Lisp=5-10'
-  --type-target    question-type target, e.g. --type-target 選擇=70
+  --target         category target as a share of points, e.g. --target 'EOPL 課文=70' --target 'Lisp=5-10'
+  --type-target    question-type target as a share of points, e.g. --type-target 選擇=70
   --open-book      do not add "閉卷作答" to the exam instructions
   --pick IDS       build the paper from these question IDs (comma-separated) without
                    the page; writes --exam (student version) and --answers (with
@@ -208,7 +210,7 @@ details summary{cursor:pointer;color:var(--soft);font-size:14px;min-height:32px;
  <div class="wrap">
   <h2 style="font-size:24px;margin:0 0 6px">匯出已留的題目</h2>
   <p class="note" style="margin:0 0 12px">依題型排序、重新編號，複製成 Markdown。「試卷版」可以直接交給 reviewing-exam-papers 的列印工具；「解答版」附答案與所有 meta，用來審卷。選擇狀態只存在這台瀏覽器裡。</p>
-  <div class="score"><label>每題分數 <input id="pts" type="number" min="0" step="0.5" value="%(pts)s"></label><label>總分 <input id="total" type="number" min="0" step="1" value="%(total)s"></label><span id="sum"></span></div>
+  <div class="score"><span id="ptsBox"></span><label>總分 <input id="total" type="number" min="0" step="1" value="%(total)s"></label><span id="sum"></span></div>
   <div class="exp">
    <button type="button" class="btn" id="cpPaper">複製試卷版</button>
    <button type="button" class="btn" id="cpFull">複製解答版</button>
@@ -233,6 +235,8 @@ const SECTION_ORDER = ['選擇', '填充', '問答', '計算'];
 const sectionOf = q => (q.type === '問答' || q.type === '計算') ? '問答／計算' : (q.type || '選擇');
 const sectionRank = q => { const i = SECTION_ORDER.indexOf(sectionOf(q).split('／')[0]); return i < 0 ? 99 : i; };
 const keptOf = pick => Q.filter(q => pick[q.id] === 'keep');
+// pts is one number for every question, or an object: question type -> points ('*' for the rest).
+const ptsOf = (pts, q) => (pts && typeof pts === 'object') ? (q.type in pts ? pts[q.type] : pts['*']) : pts;
 function fixRefs(text, map) {
   return text.replace(/\bQ\d{3,}\b/g, id => (id in map ? '第 ' + map[id] + ' 題' : id));
 }
@@ -248,7 +252,7 @@ function buildExam(pick, pts, total, withAnswers) {
     const s = sectionOf(q);
     if (s !== section) { section = s; out.push('## ' + s, ''); }
     const body = fixRefs(q.stem, map).split('\n');
-    const head = '**' + map[q.id] + '.**（' + pts + ' 分）';
+    const head = '**' + map[q.id] + '.**（' + ptsOf(pts, q) + ' 分）';
     if (body[0].startsWith('```')) out.push(head, '', ...body, '');
     else out.push(head + body[0], ...body.slice(1), '');
     if (withAnswers) {
@@ -305,21 +309,29 @@ if (typeof document !== 'undefined') {
       (!t || [q.id, q.topic, q.stem, q.answer, q.src].join(' ').toLowerCase().includes(t)));
   };
   const pct = (n, d) => d ? Math.round(n * 100 / d) : 0;
-  const rowH = (label, n, total, range) => {
-    const p = pct(n, total);
+  // n questions; the share is of points when pv (points) is given, else of question counts.
+  const rowH = (label, n, total, range, pv) => {
+    const p = pct(pv ?? n, total);
     const off = range && total && (p < range[0] - 5 || p > range[1] + 5);
     const band = range ? '<s style="left:' + range[0] + '%;width:' + Math.max(range[1] - range[0], 1) + '%"></s>' : '';
-    return '<div class="row"><span>' + esc(label) + '</span><span class="bar">' + band + '<i style="width:' + p + '%"></i></span><em class="' + (off ? 'off' : '') + '">' + n + ' 題・' + p + '%</em></div>';
+    return '<div class="row"><span>' + esc(label) + '</span><span class="bar">' + band + '<i style="width:' + p + '%"></i></span><em class="' + (off ? 'off' : '') + '">' + n + ' 題' + (pv != null ? '・' + pv + ' 分' : '') + '・' + p + '%</em></div>';
   };
   const targetText = (obj) => Object.entries(obj).map(([k, r]) => k + ' ' + (r[0] === r[1] ? r[0] : r[0] + '–' + r[1]) + '%').join('、');
+  const readPts = () => {
+    const P = {};
+    document.querySelectorAll('#ptsBox input').forEach(i => { P[i.dataset.type] = Number(i.value) || 0; });
+    return P;
+  };
   const tally = () => {
-    const K = keptOf(pick), n = K.length;
+    const K = keptOf(pick), n = K.length, P = readPts();
+    const sum = K.reduce((s, q) => s + (ptsOf(P, q) || 0), 0);
     $('nKeep').textContent = n;
     const group = (key, targets, el, gEl, title) => {
-      const c = counts(pick, key);
+      const c = counts(pick, key), pv = {};
+      K.forEach(q => { const k = q[key] || '（未標）'; pv[k] = (pv[k] || 0) + (ptsOf(P, q) || 0); });
       const names = [...new Set([...Object.keys(targets), ...opts(key)])];
-      if (gEl) $(gEl).textContent = title + (Object.keys(targets).length ? '（目標：' + targetText(targets) + '）' : '');
-      $(el).innerHTML = names.map(v => rowH(v, c[v] || 0, n, targets[v])).join('');
+      if (gEl) $(gEl).textContent = title + '（按分數' + (Object.keys(targets).length ? '；目標：' + targetText(targets) : '') + '）';
+      $(el).innerHTML = names.map(v => rowH(v, c[v] || 0, sum, targets[v], pv[v] || 0)).join('');
     };
     group('type', CONF.typeTargets, 'tType', 'gType', '題型');
     group('cat', CONF.catTargets, 'tCat', 'gCat', '分類');
@@ -328,7 +340,7 @@ if (typeof document !== 'undefined') {
     const mc = K.filter(q => q.letter).length;
     $('tLetter').innerHTML = ['A', 'B', 'C', 'D'].map(x => rowH(x, L[x] || 0, mc, null)).join('');
     const dropN = Q.filter(q => pick[q.id] === 'drop').length;
-    const pts = Number($('pts').value) || 0, total = Number($('total').value) || 0, sum = n * pts;
+    const total = Number($('total').value) || 0;
     const typeC = counts(pick, 'type');
     $('bar').innerHTML = '<span>已留 <b>' + n + '</b> / ' + CONF.keep + '</span><span>' + Object.entries(typeC).map(([k, v]) => esc(k) + ' ' + v).join('・') + '</span>' +
       '<span>分數 ' + sum + ' / ' + total + '</span><span>不留 ' + dropN + '・未決定 ' + (Q.length - n - dropN) + '</span>';
@@ -360,7 +372,7 @@ if (typeof document !== 'undefined') {
   const copy = async full => {
     const msg = $('msg'), o = $('out');
     if (!keptOf(pick).length) { msg.textContent = '還沒有留下任何題目。'; return; }
-    const t = buildExam(pick, Number($('pts').value) || 0, Number($('total').value) || 0, full);
+    const t = buildExam(pick, readPts(), Number($('total').value) || 0, full);
     o.value = t; o.style.display = 'block';
     try { await navigator.clipboard.writeText(t); msg.textContent = '已複製到剪貼簿；下方也列出全文。'; }
     catch { msg.textContent = '瀏覽器不允許寫入剪貼簿，請從下方全選複製。'; o.select(); }
@@ -382,7 +394,8 @@ if (typeof document !== 'undefined') {
     }
   });
   $('q').addEventListener('input', render);
-  $('pts').addEventListener('input', tally);
+  $('ptsBox').innerHTML = CONF.pointTypes.map(t => '<label>' + esc(t) + ' 每題 <input type="number" min="0" step="0.5" data-type="' + esc(t) + '" value="' + esc(CONF.points[t]) + '"> 分</label>').join('');
+  $('ptsBox').addEventListener('input', tally);
   $('total').addEventListener('input', tally);
   filters(); render();
 }
@@ -423,9 +436,10 @@ def section_rank(q: dict) -> int:
     return SECTION_ORDER.index(head) if head in SECTION_ORDER else 99
 
 
-def build_exam(questions: list, picked: set, pts: str, total: str, exam_title: str,
+def build_exam(questions: list, picked: set, pts: dict, total: str, exam_title: str,
                closed: bool, with_answers: bool) -> str:
-    """Python twin of buildExam() in LOGIC; keep the two in step."""
+    """Python twin of buildExam() in LOGIC; keep the two in step. pts maps a question type
+    to its points, with "*" for every other type."""
     kept = sorted([q for q in questions if q["id"] in picked], key=section_rank)
     num = {q["id"]: i + 1 for i, q in enumerate(kept)}
 
@@ -441,7 +455,7 @@ def build_exam(questions: list, picked: set, pts: str, total: str, exam_title: s
             section = s
             out += ["## " + s, ""]
         body = fix_refs(q["stem"]).split("\n")
-        head = "**%d.**（%s 分）" % (num[q["id"]], pts)
+        head = "**%d.**（%s 分）" % (num[q["id"]], pts.get(q["type"], pts.get("*")))
         if body[0].startswith("```"):
             out += [head, ""] + body + [""]
         else:
@@ -526,10 +540,23 @@ def main(argv: list) -> int:
     keep = keep or len(pick) or max(1, n // 3)
     try:
         total_n = float(total)
-        pts = js_num(float(pts)) if pts else js_num(total_n / keep)
+        if "=" in pts:
+            pmap = {}
+            for part in pts.split(","):
+                k, _, v = part.partition("=")
+                pmap[k.strip()] = js_num(float(v))
+        else:
+            pmap = {"*": js_num(float(pts)) if pts else js_num(total_n / keep)}
     except ValueError:
-        die("--total and --points want numbers.", 1)
+        die("--total wants a number; --points wants a number or TYPE=P,TYPE=P (e.g. 選擇=8,問答=18).", 1)
     total = js_num(total_n)
+    types = []
+    for q in sorted(bank["questions"], key=lambda q: section_rank(to_page_question(q))):
+        t = q["meta"].get("題型", "")
+        if t not in types:
+            types.append(t)
+    default_pts = pmap.get("*", js_num(total_n / keep))
+    page_points = {t: pmap.get(t, default_pts) for t in types}
     exam_title = re.sub(r"題庫$", "", title).strip() or title
     if not lede:
         parts = []
@@ -538,25 +565,31 @@ def main(argv: list) -> int:
         parts.append("每題附答案、值得考的理由、推薦程度、難度、誘答迷思與驗證。按「留」或「不留」，上方的配比即時更新，選好後複製成 Markdown。")
         lede = "".join(parts)
     conf = {"keep": keep, "catTargets": cat_t, "typeTargets": type_t, "examTitle": exam_title,
-            "closedBook": closed, "storageKey": title}
+            "closedBook": closed, "storageKey": title, "points": page_points, "pointTypes": types}
     data = json.dumps({"title": title, "questions": [to_page_question(q) for q in bank["questions"]]},
                       ensure_ascii=False).replace("</", "<\\/")
     page = PAGE % {
         "title": html.escape(title), "n": n, "keep": keep, "lede": html.escape(lede),
         "data": data, "conf": json.dumps(conf, ensure_ascii=False).replace("</", "<\\/"),
-        "logic": LOGIC, "pts": html.escape(pts), "total": html.escape(total),
+        "logic": LOGIC, "total": html.escape(total),
     }
     if pick:
         page_qs = [to_page_question(q) for q in bank["questions"]]
+        picked = [q for q in page_qs if q["id"] in pick]
+        missing = sorted({q["type"] for q in picked if q["type"] not in pmap and "*" not in pmap})
+        if missing:
+            die("--points gives no points for %s. Add them, e.g. --points %s" % (
+                "、".join(missing), ",".join("%s=P" % t for t in sorted({q["type"] for q in picked}))), 1)
+        each = [float(pmap.get(q["type"], pmap.get("*", "0"))) for q in picked]
         for path, full in ((exam_out, False), (answers_out, True)):
             if path:
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write(build_exam(page_qs, set(pick), pts, total, exam_title, closed, full))
-                sys.stderr.write("bank-to-select-html: wrote %s (%d questions, %s points each, total %s)\n"
-                                 % (path, len(pick), pts, total))
-        if js_num(float(pts) * len(pick)) != total:
-            sys.stderr.write("bank-to-select-html: warning: %d x %s points = %s, not the total %s\n"
-                             % (len(pick), pts, js_num(float(pts) * len(pick)), total))
+                    f.write(build_exam(page_qs, set(pick), pmap, total, exam_title, closed, full))
+                sys.stderr.write("bank-to-select-html: wrote %s (%d questions, %s points, total %s)\n"
+                                 % (path, len(pick), js_num(sum(each)), total))
+        if js_num(sum(each)) != total:
+            sys.stderr.write("bank-to-select-html: warning: the questions add up to %s points, not the total %s\n"
+                             % (js_num(sum(each)), total))
     if out:
         with open(out, "w", encoding="utf-8") as f:
             f.write(page)
