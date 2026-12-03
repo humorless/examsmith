@@ -129,3 +129,9 @@ Reason: New-teacher run (2026-12-03): the instructor's third wish was "ask about
 Before: Inline code could wrap at any space. In the new-teacher PDF `(- 10 (- 3))` broke after `(-`, and a long call broke inside its closing parentheses, which is risky on a paper about ASTs.
 Decision: The print script keeps inline code up to 36 display columns on one line (`white-space: nowrap`); longer inline code may still wrap at spaces. The writing skill asks for programs, ASTs and expressions longer than about 36 characters to go in a code block.
 Reason: Re-rendered the new-teacher paper: `(- 10 (- 3))` stays whole and the paper is still 1 page. 36 columns fit the question column at 10pt with room to spare.
+
+## 2026-12-03 — Write messages for a first-time instructor
+
+Before: The skills said what to produce but not how to talk to the instructor. In the new-teacher run the messages put the decisions last, mixed "can print" with "decide first", and explained tool limits, stand-in definitions and print flags that the instructor did not need.
+Decision: Add a "給老師的訊息" section to the writing skill: status and the instructor's next action first, one state only, no tool or workflow internals, only the paths needed now, a reminder when outputs sit in a temporary folder, and recomputed suggestions after the instructor changes points. The review output now puts "needs your decision" right after the one-line conclusion.
+Reason: The new-teacher persona ranked this first among its three wishes.
