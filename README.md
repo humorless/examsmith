@@ -2,7 +2,7 @@
 
 Two Claude Code skills that help an instructor write exam questions with AI and check the assembled paper before it is printed. They work for any course; they were developed on a programming languages course.
 
-> **Version 1.3.0** — papers ready to hand out (name line, answer boxes, per-part writing lines), a grading copy with an answer key, and leak checks before the instructor picks. See [Changelog](#changelog).
+> **Version 1.4.0** — question-writing rules taken from a real midterm (distractors that don't give themselves away, application questions, grading notes for fill-ins, answer conventions), and a dry run for picks. See [Changelog](#changelog).
 
 ## Why These Skills?
 
@@ -34,7 +34,7 @@ The workflow comes from writing a midterm with AI: two prompts (list the ideas w
 - Asks the instructor for goals, scope, score split by topic and question type, number of questions, exam conditions, difficulty, and whether students write on the paper
 - Lists the ideas worth testing, each with a source (file and printed page number, slide number or video timestamp), and writes "no source" rather than guessing; the instructor confirms the list before questions are written
 - Writes three times the final number of questions, each with answer, why it is worth testing, recommendation, difficulty, source, the misconception behind each distractor, and verification
-- Writes self-contained stems with no page citations, options of similar length, and answers spread evenly over A–D
+- Writes self-contained stems with no page citations, options of similar length, and answers spread evenly over A–D; distractors carry no absolute words or false reasons, at least one is strong, and most questions ask students to apply an idea rather than recall it
 - Runs every program in a question, including the ones behind distractors; when the course's support code is missing, runs against a minimal stand-in written from the text and says so
 - Builds an interactive selection page with its bundled script (keep / drop, filters, live counts, score split by points and answer-letter distribution against targets, points per question type) that exports an exam version and an answer version in Markdown; the page is one file that works offline
 - Opens the page as a local file (published as an artifact only on request) with a one-line-per-question list that marks questions leaking into each other, and picks that meet the targets and include none of those pairs, then stops: the instructor selects, not Claude
@@ -143,6 +143,20 @@ Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its
 - **Numbers, Not Impressions**: Reviews report counts and tables (letter distribution, points per unit), not "too many B answers"
 
 ## Changelog
+
+### 1.4.0 (2026-12-03)
+
+- **writing-exam-questions**
+  - Distractors: no absolute words or self-refuting reasons; the strongest one is marked
+  - Application questions preferred; recall questions at most a third of the bank
+  - Fill-in questions get grading notes (points per blank, accepted alternatives, partial credit)
+  - Asks for answer conventions; `--instruction` adds them to the paper's instructions
+  - 「不能一起選」 also marks duplicates; `--pick` without output files prints a pick's shares
+- **reviewing-exam-papers**
+  - The test-wise student also eliminates by absolute words and false reasons
+  - Options written as 甲乙丙丁 are measured by their lines in the code block
+  - All partial leaks go to the instructor as one decision
+  - Fill-in grading notes are checked
 
 ### 1.3.0 (2026-12-03)
 
