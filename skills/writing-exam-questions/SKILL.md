@@ -26,6 +26,7 @@ description: Use when the user asks to write, draft or generate exam, quiz or te
 
 先輸出一張表，欄位依序是：觀念｜出處（檔名，加上頁碼、投影片編號或影片時間點）｜課堂上實際講解過，還是只有提到｜對應老師的哪一個重點。
 
+- 頁碼一律寫教材上印的頁碼。PDF 的頁序和印的頁碼不同時，寫印的頁碼，必要時在括號裡補上 PDF 頁序。
 - 找不到出處就寫「無出處」，不要推測。
 - 另外列出：老師的清單上有、但教材支持薄弱的觀念。
 
@@ -48,7 +49,7 @@ description: Use when the user asks to write, draft or generate exam, quiz or te
 - 主題：
 - 難度：易／中／難
 - 推薦：★★★ 強烈推薦／★★☆ 可用／★☆☆ 備選
-- 出處：
+- 出處：（檔名，加上印在教材上的頁碼、投影片編號或影片時間點）
 
 （題幹與選項）
 

@@ -61,3 +61,9 @@ Reason: Observed friction in the EoC Ch1 run (the instructor had to add "考題�
 Before: The skill required running every program but did not say what to do when the course's support code is not available. In the EoC run `utilities.rkt` was not on the machine.
 Decision: Write a minimal stand-in from the text (for EoC: the `Int`, `Prim` and `Program` structs), run against it, and say so in the 驗證 field.
 Reason: Observed in the EoC Ch1 run. Saying so in 驗證 lets the instructor rerun against the real support code.
+
+## 2026-12-03 — Cite printed page numbers
+
+Before: Sources gave "page N" without saying whether N was the PDF page or the page number printed in the book. In the EoC PDF the two differ.
+Decision: Always cite the printed page number; add the PDF page in parentheses when it helps.
+Reason: Observed in the EoC Ch1 run. The instructor checks sources in the printed book or by its page numbers.
