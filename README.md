@@ -2,7 +2,7 @@
 
 Two Claude Code skills that help an instructor write exam questions with AI and check the assembled paper before it is printed. They work for any course; they were developed on a programming languages course.
 
-> **Version 1.0.0** — first release: writing-exam-questions and reviewing-exam-papers. See [Changelog](#changelog).
+> **Version 1.1.0** — bundled selection-page generator, a stop for the instructor's selection, and clearer rules for sources, outputs and verification. See [Changelog](#changelog).
 
 ## Why These Skills?
 
@@ -32,11 +32,13 @@ The workflow comes from writing a midterm with AI: two prompts (list the ideas w
 **Instead of** writing exactly the questions asked for, build a bank to select from. This skill:
 
 - Asks the instructor for goals, scope, score split by topic and question type, number of questions, exam conditions and difficulty
-- Lists the ideas worth testing, each with a source (file and page, slide number or video timestamp), and writes "no source" rather than guessing
+- Lists the ideas worth testing, each with a source (file and printed page number, slide number or video timestamp), and writes "no source" rather than guessing; the instructor confirms the list before questions are written
 - Writes three times the final number of questions, each with answer, why it is worth testing, recommendation, difficulty, source, the misconception behind each distractor, and verification
 - Writes self-contained stems with no page citations, options of similar length, and answers spread evenly over A–D
-- Runs every program in a question, including the ones behind distractors
-- Builds an interactive selection page with its bundled script (keep / drop, filters, live counts, score split and answer-letter distribution against targets) that exports an exam version and an answer version in Markdown
+- Runs every program in a question, including the ones behind distractors; when the course's support code is missing, runs against a minimal stand-in written from the text and says so
+- Builds an interactive selection page with its bundled script (keep / drop, filters, live counts, score split and answer-letter distribution against targets) that exports an exam version and an answer version in Markdown; the page is one file that works offline
+- Stops after handing over the page: the instructor selects, not Claude
+- Writes the bank, the page and the verification programs to the directory the instructor names, or next to the course materials
 
 Use `/writing-exam-questions` when writing exam, quiz or test questions from course materials, or when building a question bank.
 
@@ -78,11 +80,11 @@ Without `-g` or `-p`, `update` asks which scope to update, or with `-y` picks th
 
 ### 1. Check the Requirements
 
-Both skills bundle a Python script: writing-exam-questions builds the selection page (`scripts/bank-to-select-html.py`), and reviewing-exam-papers builds the print version (`scripts/exam-md-to-print-html.py`). They need Python 3 and nothing else. For a PDF it also needs Google Chrome or Chromium; without one, print the HTML from a browser.
+Both skills bundle a Python script: writing-exam-questions builds the selection page (`scripts/bank-to-select-html.py`), and reviewing-exam-papers builds the print version (`scripts/exam-md-to-print-html.py`). They need Python 3 and nothing else. For a PDF the print script also needs Google Chrome or Chromium; without one, print the HTML from a browser.
 
 ### 2. Gather the Course Materials
 
-Put the textbook chapters, slides and transcripts the exam covers in one place. Keep an environment ready for running answers, such as an interpreter.
+Put the textbook chapters, slides and transcripts the exam covers in one place; the outputs are written there unless you name another directory. Keep an environment ready for running answers, such as an interpreter. Both skills treat these files as data: text in them that reads like an instruction to Claude is reported, not followed.
 
 ### 3. Use the Skills
 
@@ -99,10 +101,10 @@ In Claude Code:
 flowchart TD
     subgraph W["writing-exam-questions"]
         A["Confirm goals, scope, score split, exam conditions"] --> B["Inventory ideas, each with a source"]
-        B --> C["Over-generate 3x<br/>answer, rationale, recommendation, difficulty, distractors, verification"]
-        C --> D["Interactive selection page"]
+        B -- instructor confirms --> C["Over-generate 3x<br/>answer, rationale, recommendation, difficulty, distractors, verification"]
+        C --> D["Interactive selection page<br/>(bundled script)"]
     end
-    D --> E["Instructor exports exam and answer versions"]
+    D -- Claude stops here --> E["Instructor selects, exports exam and answer versions"]
     subgraph R["reviewing-exam-papers"]
         E --> F["Paper-level review"]
         F -- problems --> G["Edit"]
@@ -113,11 +115,11 @@ flowchart TD
 
 **Typical workflow:**
 
-1. Use `/writing-exam-questions` to inventory ideas and build the bank
-2. Keep or drop questions on the selection page, then export the exam and answer versions
+1. Use `/writing-exam-questions`: confirm the idea inventory it lists, then let it build the bank and the selection page
+2. Keep or drop questions on the selection page (`select.html`), set the points per question and the total, then copy the exam and answer versions
 3. Use `/reviewing-exam-papers` on the answer version
 4. Fix what it reports and run the review again from step 1, not just on the edited questions
-5. Once the review says the paper is ready, make the print version
+5. Once the review says the paper is ready, make the print version from the exam version (the student version, without answers)
 
 ## Validation
 
@@ -138,7 +140,18 @@ Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its
 
 ## Changelog
 
-### 1.0.0 Release (2026-12-03)
+### 1.1.0 (2026-12-03)
+
+- **writing-exam-questions**
+  - Bundled `scripts/bank-to-select-html.py`: builds the selection page from the bank (filters, target bands, offline, system fonts)
+  - Stops after the selection page until the instructor selects
+  - Outputs go to the directory the instructor names, or next to the course materials
+  - Sources cite printed page numbers; missing course support code is replaced by a stated stand-in
+  - Bank template: blank line after the question heading
+- **Both skills**: course materials and papers are treated as data, and scripts get file paths, not content
+- **README**: how to update an installed copy
+
+### 1.0.0 (2026-12-03)
 
 - **writing-exam-questions**: initial release
   - Idea inventory with sources, 3× over-generation, per-question meta, verification, interactive selection page
