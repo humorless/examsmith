@@ -201,3 +201,9 @@ Reason: Second new-teacher run (2026-12-03): persona and worker notes.
 Before: The writing skill only asked for options of similar length. The instructor's midterm meta records a fix where all three distractors carried absolute words (一定／不必／省略) and could be eliminated unread; the second new-teacher run had distractors with an obviously false 「因為…」. Nothing asked for a strong distractor.
 Decision: Writing: no absolute words or self-refuting reasons in distractors; at least one strong distractor (true elsewhere in the course, or one step from the commonest misconception), marked in 誘答迷思. Review: the test-wise student also eliminates by absolute words and false reasons, reported per question.
 Reason: Comparison with the instructor's midterm meta (questions 2 and 12) and the second run's question 1.
+
+## 2026-12-03 — Prefer application questions
+
+Before: Nothing in the writing skill steered the kind of question. The instructor's midterm rewrote 「選說法」 questions into 「判斷改動」「錯誤發生在查哪個環境」「哪個測試抓不到 bug」; the second run's four choice questions were terms, grammar membership, a pattern and a computed result.
+Decision: Each idea gets at least one application question among its candidates, and recall questions are at most a third of the bank; examples of application stems are listed.
+Reason: Comparison with the instructor's midterm meta (questions 8, 9 and 18).
