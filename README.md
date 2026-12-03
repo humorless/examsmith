@@ -149,6 +149,7 @@ Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its
 
 - **reviewing-exam-papers**
   - A first gate checks the selection itself: selection-related problems (coverage gaps, concentration, leaks, duplicates, lopsided letters or difficulty) become a decision: swap from the bank, edit, or keep
+  - The first gate also checks the instructor's stated constraints, and compares printed code and rules itself when the bank has no 「不能一起選」 column
   - Takes the bank as input; checks that the answer conventions are printed
   - Longest-option ties count as fractions
 - **writing-exam-questions**

@@ -293,3 +293,9 @@ Reason: The instructor's request of 2026-12-03.
 Before: The first gate checked conflicts only through the bank's 「不能一起選」 column. In its test the bank had no such column and the instructor's 「出一題就好」 lived only in the conversation; the worker checked both on its own judgment.
 Decision: The gate checks the instructor's stated constraints item by item, and compares printed code and rules itself when the bank has no 「不能一起選」 column.
 Reason: Verification run of 2026-12-03 (first-gate review).
+
+## 2026-12-03 — First gate: what goes in, what is added later
+
+Before: The first gate said it needed only meta, yet its conflict fallback compared printed code and rules; the instructor's constraints it checked were not an input; later problems joined its table whenever "swapping or rewriting a few questions" fixed them, which dropped step 10's exclusion of plain wording fixes; the fallback covered leaks but not duplicates, and did not apply when there was no bank.
+Decision: The gate works mainly from meta and the instructor's constraints, which are now an input (carried over from the writing chat, asked for in a new one). Without a bank or the column, it skims printed code and rules for leaks and duplicates, leaving the full comparison to step 3. Only problems that need swapping or rewriting questions join the table (examples now include steps 4 and 6); plain wording fixes go under "other problems".
+Reason: Review of commits 86e5109 and c15f93f on 2026-12-03.
