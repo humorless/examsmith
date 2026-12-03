@@ -6,6 +6,7 @@ into one self-contained HTML page for keeping or dropping questions.
 usage: python3 bank-to-select-html.py BANK.md [-o SELECT.html] [--title TITLE] [--lede TEXT]
            [--keep N] [--points P] [--total N] [--open-book]
            [--target CATEGORY=PERCENT|LOW-HIGH ...] [--type-target TYPE=PERCENT|LOW-HIGH ...]
+           [--pick Q001,Q005,... --exam EXAM.md --answers ANSWERS.md]
 
   --keep N         how many questions the paper needs (default: a third of the bank)
   --points P       points per question in the export (default: total / keep)
@@ -13,6 +14,10 @@ usage: python3 bank-to-select-html.py BANK.md [-o SELECT.html] [--title TITLE] [
   --target         category target, e.g. --target 'EOPL 課文=70' --target 'Lisp=5-10'
   --type-target    question-type target, e.g. --type-target 選擇=70
   --open-book      do not add "閉卷作答" to the exam instructions
+  --pick IDS       build the paper from these question IDs (comma-separated) without
+                   the page; writes --exam (student version) and --answers (with
+                   answers and meta). The Markdown is the same as the page's copy
+                   buttons give for the same choice, points and total.
 
 The bank must use the format in writing-exam-questions/SKILL.md: a "# title",
 then one "### Qnnn" heading per question, a "- 欄位：值" meta list, the stem and
@@ -30,7 +35,8 @@ browser's localStorage. The page is one self-contained file that uses system fon
 and makes no network requests, so it works offline; it can also be published
 as an artifact as it is.
 
-Reads BANK.md; writes only the -o file (stdout without -o). Sends nothing.
+Reads BANK.md; writes only the -o, --exam and --answers files (the page to stdout
+when none is given). Sends nothing.
 """
 
 import html
@@ -230,6 +236,7 @@ const keptOf = pick => Q.filter(q => pick[q.id] === 'keep');
 function fixRefs(text, map) {
   return text.replace(/\bQ\d{3,}\b/g, id => (id in map ? '第 ' + map[id] + ' 題' : id));
 }
+// Python twin: build_exam(); keep the two in step.
 function buildExam(pick, pts, total, withAnswers) {
   const kept = [...keptOf(pick)].sort((a, b) => sectionRank(a) - sectionRank(b));
   const map = {};
@@ -398,6 +405,58 @@ def to_page_question(q: dict) -> dict:
     }
 
 
+SECTION_ORDER = ["選擇", "填充", "問答", "計算"]
+QREF_RE = re.compile(r"\bQ\d{3,}\b", re.ASCII)
+
+
+def js_num(x: float) -> str:
+    """Format a number the way JavaScript's String(Number) does for ordinary values."""
+    return str(int(x)) if x == int(x) else repr(x)
+
+
+def section_of(q: dict) -> str:
+    return "問答／計算" if q["type"] in ("問答", "計算") else (q["type"] or "選擇")
+
+
+def section_rank(q: dict) -> int:
+    head = section_of(q).split("／")[0]
+    return SECTION_ORDER.index(head) if head in SECTION_ORDER else 99
+
+
+def build_exam(questions: list, picked: set, pts: str, total: str, exam_title: str,
+               closed: bool, with_answers: bool) -> str:
+    """Python twin of buildExam() in LOGIC; keep the two in step."""
+    kept = sorted([q for q in questions if q["id"] in picked], key=section_rank)
+    num = {q["id"]: i + 1 for i, q in enumerate(kept)}
+
+    def fix_refs(text: str) -> str:
+        return QREF_RE.sub(lambda m: "第 %d 題" % num[m.group(0)] if m.group(0) in num else m.group(0), text)
+
+    out = ["# " + exam_title + ("（解答）" if with_answers else ""), "", "總分 " + total + " 分", "",
+           "## 作答說明", "", "- 本試卷共 %d 題。" % len(kept)] + (["- 閉卷作答。"] if closed else []) + [""]
+    section = None
+    for q in kept:
+        s = section_of(q)
+        if s != section:
+            section = s
+            out += ["## " + s, ""]
+        body = fix_refs(q["stem"]).split("\n")
+        head = "**%d.**（%s 分）" % (num[q["id"]], pts)
+        if body[0].startswith("```"):
+            out += [head, ""] + body + [""]
+        else:
+            out += [head + body[0]] + body[1:] + [""]
+        if with_answers:
+            out += ["> 題庫編號：%s｜%s｜%s｜難度 %s｜推薦 %s" % (q["id"], q["cat"], q["topic"], q["diff"], q["rec"]),
+                    ">", "> 出處：" + q["src"], ""]
+            for label, key in [("答案", "answer"), ("值得考", "why"), ("誘答迷思", "distractors"),
+                               ("驗證", "verify"), ("評分建議", "grading")]:
+                v = q[key]
+                if v:
+                    out += ["**" + label + "：**" + ("\n\n" if "\n" in v else "") + fix_refs(v), ""]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip() + "\n"
+
+
 def main(argv: list) -> int:
     inp = out = title = lede = None
     total = "100"
@@ -406,6 +465,8 @@ def main(argv: list) -> int:
     closed = True
     cat_t: dict = {}
     type_t: dict = {}
+    pick: list = []
+    exam_out = answers_out = None
     it = iter(argv)
     for a in it:
         if a in ("-h", "--help"):
@@ -424,6 +485,12 @@ def main(argv: list) -> int:
                 pts = next(it)
             elif a == "--keep":
                 keep = int(next(it))
+            elif a == "--pick":
+                pick = [s.strip() for s in next(it).split(",") if s.strip()]
+            elif a == "--exam":
+                exam_out = next(it)
+            elif a == "--answers":
+                answers_out = next(it)
             elif a == "--open-book":
                 closed = False
             elif a in ("--target", "--type-target"):
@@ -441,6 +508,10 @@ def main(argv: list) -> int:
             die("bad value for %s. --target and --type-target want NAME=PERCENT or NAME=LOW-HIGH; --keep wants a whole number." % a, 1)
     if inp is None:
         die("missing BANK.md. See --help.", 1)
+    if pick and not (exam_out or answers_out):
+        die("--pick needs --exam EXAM.md, --answers ANSWERS.md, or both.", 1)
+    if (exam_out or answers_out) and not pick:
+        die("--exam and --answers need --pick Q001,Q002,...", 1)
     try:
         md = open(inp, encoding="utf-8").read()
     except OSError as e:
@@ -448,9 +519,17 @@ def main(argv: list) -> int:
     bank = parse_bank(md)
     title = title or re.sub(r"[（(].*$", "", bank["title"]).strip()
     n = len(bank["questions"])
-    keep = keep or max(1, n // 3)
-    if not pts:
-        pts = "%g" % (float(total) / keep)
+    ids = [q["id"] for q in bank["questions"]]
+    unknown = [p for p in pick if p not in ids]
+    if unknown:
+        die("not in the bank: %s" % ", ".join(unknown), 1)
+    keep = keep or len(pick) or max(1, n // 3)
+    try:
+        total_n = float(total)
+        pts = js_num(float(pts)) if pts else js_num(total_n / keep)
+    except ValueError:
+        die("--total and --points want numbers.", 1)
+    total = js_num(total_n)
     exam_title = re.sub(r"題庫$", "", title).strip() or title
     if not lede:
         parts = []
@@ -467,11 +546,22 @@ def main(argv: list) -> int:
         "data": data, "conf": json.dumps(conf, ensure_ascii=False).replace("</", "<\\/"),
         "logic": LOGIC, "pts": html.escape(pts), "total": html.escape(total),
     }
+    if pick:
+        page_qs = [to_page_question(q) for q in bank["questions"]]
+        for path, full in ((exam_out, False), (answers_out, True)):
+            if path:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(build_exam(page_qs, set(pick), pts, total, exam_title, closed, full))
+                sys.stderr.write("bank-to-select-html: wrote %s (%d questions, %s points each, total %s)\n"
+                                 % (path, len(pick), pts, total))
+        if js_num(float(pts) * len(pick)) != total:
+            sys.stderr.write("bank-to-select-html: warning: %d x %s points = %s, not the total %s\n"
+                             % (len(pick), pts, js_num(float(pts) * len(pick)), total))
     if out:
         with open(out, "w", encoding="utf-8") as f:
             f.write(page)
         sys.stderr.write("bank-to-select-html: wrote %s (%d questions)\n" % (out, n))
-    else:
+    elif not pick:
         sys.stdout.write(page)
     return 0
 

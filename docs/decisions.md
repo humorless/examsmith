@@ -91,3 +91,9 @@ Reason: The instructor asked for a page that works offline and contacts no third
 Before: Step 3 said to publish the selection page as an artifact whenever the claude-artifacts tools were present, and to open the local file otherwise. In the EoC run the publish was blocked by a permission check, and the instructor said the artifact version was not needed.
 Decision: Open the local `select.html` in the instructor's browser and give its path. Publish it as an artifact only when the instructor asks.
 Reason: The page is one offline file, so the local copy is enough, and publishing sends the bank (with answers) to a hosted service, which needs the instructor's say-so.
+
+## 2026-12-03 — Build the paper from question IDs with --pick
+
+Before: The selection page was the only way to turn a selection into the exam and answer Markdown. When the instructor replied with question IDs only, the agent had to assemble the paper by hand (in the EoC run, through an ad-hoc Node harness).
+Decision: Add `--pick IDS --points P --total N --exam EXAM.md --answers ANSWERS.md` to `bank-to-select-html.py`. `build_exam()` in Python mirrors `buildExam()` in the page script; both carry a comment to keep them in step. Unknown IDs stop with an error, and a points total that differs from `--total` prints a warning.
+Reason: Either way of returning a selection now yields the same files. Checked on a synthetic bank (choice, fill-in and essay questions; a Qnnn cross-reference; a stem that starts with a code block; open book; 2.5 points): the Python output and the page export were identical for both versions.

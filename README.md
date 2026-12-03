@@ -116,7 +116,7 @@ flowchart TD
 **Typical workflow:**
 
 1. Use `/writing-exam-questions`: confirm the idea inventory it lists, then let it build the bank and the selection page
-2. Keep or drop questions on the selection page (`select.html`), set the points per question and the total, then copy the exam and answer versions
+2. Keep or drop questions on the selection page (`select.html`), set the points per question and the total, then copy the exam and answer versions back into the chat, or just reply with the IDs you kept
 3. Use `/reviewing-exam-papers` on the answer version
 4. Fix what it reports and run the review again from step 1, not just on the edited questions
 5. Once the review says the paper is ready, make the print version from the exam version (the student version, without answers)
