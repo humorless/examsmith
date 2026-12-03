@@ -165,3 +165,9 @@ Reason: Checked on a synthetic bank with a Qnnn reference in both 評分建議 a
 Before: The exported paper had no exam time, and the printout had no place for the student's name and ID. The second new-teacher run listed both under "not ready to print".
 Decision: The generator takes `--minutes N` (page and `--pick`) and adds 「考試時間 N 分鐘。」 to the instructions. The print script puts a 姓名／學號 line under the title by default; `--no-name-field` leaves it out.
 Reason: Checked on the second run's bank: the page export equals `--pick` with `--minutes 30`, and the header shows the time and the name line.
+
+## 2026-12-03 — Lay out a paper that students write on
+
+Before: With `--answer-space`, choice questions had nowhere to write the answer, and an essay with parts (a)(b)(c) got all its lines after the last part; in the second new-teacher run part (a) sat on page 1 and every line on page 2.
+Decision: With `--answer-space`, each choice question gets an answer box under its number, and the lines of a 問答／計算 question are split over its parts (at least 2 each) and placed right after each part; a part and its lines stay together.
+Reason: Re-rendered the second run's paper with `--answer-space 8`: four boxes on page 1; (a), (b) and (c) each followed by 3 lines.

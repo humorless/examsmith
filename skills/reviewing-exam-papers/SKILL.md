@@ -79,7 +79,8 @@ python3 <這個 skill 的目錄>/scripts/exam-md-to-print-html.py exam-answers.m
   -o exam-answers-print.html --pdf exam-answers-print.pdf --no-answer-note
 ```
 
-- 直接寫在試卷上時加 `--answer-space 行數`：問答、計算大題的每一題後面會留橫線，作答說明改成「請直接在本試卷上作答」。
+- 直接寫在試卷上時加 `--answer-space 行數`：選擇題的題號下面會有作答框；問答、計算題的作答線分給每個小題（(a)、(b)…），各接在自己的小題後面；作答說明改成「請直接在本試卷上作答」。
+- 卷頭預設有姓名、學號欄；老師不要時加 `--no-name-field`。
 - 試卷用學生版印。解答版用同一支工具印，加 `--no-answer-note`；題後的 `>` meta 會印成引用框。輸入格式見 `--help`：`# 標題`、`總分 N 分`、`## 作答說明`、`## 選擇` 等大題，每題寫成 `**N.**（P 分）題幹`，選項是連續的 `(A) …` 行。
 - 這支工具需要 Python 3，只用標準函式庫，不連網路。`--pdf` 需要 Google Chrome 或 Chromium，工具直接呼叫它，不經過 shell；找不到時只輸出 HTML，請老師用瀏覽器列印。
 - **產生後自己檢查**：把 PDF 每一頁轉成圖片看過（例如 `pdftoppm -png`）。確認程式、AST 與式子沒有在中間斷行，題目沒有被切到兩頁，最後一頁不是只有幾行。最後一頁只有幾行時，先縮小邊界（`--margin`），不夠再縮小字級（`--font-size`），每試一次都看頁數。

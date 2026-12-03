@@ -61,9 +61,12 @@ options:
                         (default "所有答案請寫在答案卷上，本試題卷上的空格僅為示意。")
   --no-answer-note      do not insert that bullet
   --no-name-field       leave out the 姓名 / 學號 line under the title
-  --answer-space LINES  leave LINES ruled writing lines after each question in
-                        the 問答 / 計算 sections, for students who answer on the
-                        paper itself; the default note then becomes
+  --answer-space LINES  for students who answer on the paper itself: leave
+                        LINES ruled lines after each question in the 問答 / 計算
+                        sections, split over its parts ("(a) ...", "（1）...",
+                        at least 2 per part) with each part's lines right after
+                        it; put an answer box under the number of every
+                        multiple-choice question; the default note becomes
                         "請直接在本試卷上作答。"
   -h, --help            show this help
 
@@ -105,6 +108,8 @@ ol.opts.c4{grid-template-columns:repeat(4,auto);justify-content:start;column-gap
 .q.long p{margin-bottom:.25em}
 .space{margin:.3em 0 .2em}
 .ln{height:1.8em;border-bottom:.6pt solid #999;break-inside:avoid}
+.part{break-inside:avoid}
+.abox{display:block;width:2.6em;height:1.6em;border:.6pt solid #000;margin-top:.3em}
 blockquote{margin:.15em 0 .25em;padding-left:.6em;border-left:2px solid #999;color:#333;font-size:.92em}
 @media print{body{margin:0;max-width:none;padding:0}}
 """
@@ -182,6 +187,25 @@ SEP_RE = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$")
 OPT_RE = re.compile(r"^\(([A-Z])\)\s+(.*)$")
 Q_RE = re.compile(r"^\*\*(\d+)\.\*\*\s*[（(]\s*(\d+(?:\.\d+)?)\s*分\s*[）)]\s*(.*)$")
 FENCE_RE = re.compile(r"^(\x60{3,}|~{3,})(.*)$")
+PART_RE = re.compile(r"^[（(]([a-z]|\d{1,2})[)）]")
+
+
+def split_parts(lines):
+    """Split a question's lines at part lines like "(a) ..." or "（1）..." outside code fences.
+    Returns [stem_lines, part1_lines, ...]; a question without parts gives [lines]."""
+    segs = [[]]
+    in_fence = None
+    for line in lines:
+        s = line.strip()
+        if in_fence is None and PART_RE.match(s) and not OPT_RE.match(s):
+            segs.append([])
+        segs[-1].append(line)
+        in_fence = track_fence(s, in_fence)
+    return segs
+
+
+def ruled(n):
+    return '<div class="space">' + '<div class="ln"></div>' * n + "</div>"
 
 
 def render_body(lines, where):
@@ -337,10 +361,21 @@ def convert(md, long_points, answer_note, font_size="10pt", margin="12mm 14mm", 
         for num, pts, ql in qs:
             count += 1
             cls = "q long" if (last or float(pts) >= long_points) else "q"
-            body += '<section class="%s"><div class="num">%s.（%s 分）</div>' % (cls, num, pts)
-            body += render_body(ql, "question %s" % num)
+            has_opts = any(OPT_RE.match(l.strip()) for l in ql)
+            box = '<span class="abox"></span>' if answer_space and has_opts else ""
+            body += '<section class="%s"><div class="num">%s.（%s 分）%s</div>' % (cls, num, pts, box)
+            where = "question %s" % num
             if answer_space and re.search(r"問答|計算", name):
-                body += '<div class="space">' + '<div class="ln"></div>' * answer_space + "</div>"
+                segs = split_parts(ql)
+                if len(segs) > 1:
+                    per = max(2, -(-answer_space // (len(segs) - 1)))
+                    body += render_body(segs[0], where)
+                    for seg in segs[1:]:
+                        body += '<div class="part">' + render_body(seg, where) + ruled(per) + "</div>"
+                else:
+                    body += render_body(ql, where) + ruled(answer_space)
+            else:
+                body += render_body(ql, where)
             body += "</section>"
     if count == 0:
         die("no questions found. Each question must start with a line like '**1.**（3 分）stem text'.")
