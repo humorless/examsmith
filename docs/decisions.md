@@ -141,3 +141,9 @@ Reason: The new-teacher persona ranked this first among its three wishes.
 Before: With the selection page the agent sent a topic table and a suggested split of points that did not reach the instructor's 40/40/20; the instructor found the gap by doing the sums. Without opening the page the instructor had to read a 13,000-character bank.
 Decision: With the page, also send a one-line-per-question list (ID, topic, type, category, difficulty, recommendation, what it tests) and one or two picks with points whose category and type shares were checked against the targets, or say plainly how far off the best pick is.
 Reason: New-teacher run (2026-12-03): the persona's second wish.
+
+## 2026-12-03 — Fit the review checks to small quizzes
+
+Before: On the 5-question new-teacher quiz the "concept group over 10% of the total" rule fired for every group, the "per blank under 1/3 of a choice question" rule fired on point-by-point essay rubrics, and a leak that only let students rule out two options had no category.
+Decision: Skip the 10% rule for papers under 10 questions; apply the per-blank rule to fill-in blanks only; record partial leaks (options ruled out, one rubric point given away) in the leak table as 「部分」 for the instructor to decide.
+Reason: Worker notes from the new-teacher run (2026-12-03).
