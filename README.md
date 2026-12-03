@@ -2,7 +2,7 @@
 
 Two Claude Code skills that help an instructor write exam questions with AI and check the assembled paper before it is printed. They work for any course; they were developed on a programming languages course.
 
-> **Version 1.2.0** — points per question type, printable answer version and writing space, and messages written for a first-time instructor. See [Changelog](#changelog).
+> **Version 1.3.0** — papers ready to hand out (name line, answer boxes, per-part writing lines), a grading copy with an answer key, and leak checks before the instructor picks. See [Changelog](#changelog).
 
 ## Why These Skills?
 
@@ -52,7 +52,8 @@ Use `/writing-exam-questions` when writing exam, quiz or test questions from cou
 - Checks closed-book citations, dangling references ("same as above"), and labels that must not reach the student version
 - Checks scoring: the total, points per blank, points per category against the target, grading notes, and coverage of each course goal
 - Reports a concept-repetition table and a table of questions and points per chapter or lecture, including units in scope with no question
-- Once the paper passes, asks where students write, then produces print-ready A4 HTML and PDF of the exam (optionally with writing lines) and of the answer version, and checks every page
+- Once the paper passes, produces print-ready A4 HTML and PDF of the exam (name line; answer boxes and per-part writing lines when students write on the paper) and a grading copy with an answer key, and checks every page
+- Saves the full review to a file and tells the instructor only the conclusion and the decisions to make
 
 Use `/reviewing-exam-papers` after questions have been assembled into a paper, after each round of edits, and before printing.
 
@@ -128,7 +129,7 @@ flowchart TD
 Both skills were tested with subagents, with and without the skill, following the RED-GREEN-REFACTOR cycle of superpowers:writing-skills:
 
 - **reviewing-exam-papers**: On a 29-question draft with 20 known problems (taken from the instructor's fix log), runs without the skill found 13–14; all three runs with the skill found all 20. Version 2 added two checks; both v2 runs found all 22.
-- **End to end**: one subagent followed both skills while another played a first-time instructor, on chapter 1 of a compilers textbook (5 questions, 50 points). The run reached a reviewed one-page exam PDF and an answer PDF in five exchanges; the fixes in 1.2.0 come from its notes.
+- **End to end**: one subagent followed both skills while another played a first-time instructor, on chapter 1 of a compilers textbook (5 questions, 50 points). The first run reached a reviewed one-page exam PDF and an answer PDF in five exchanges; the fixes in 1.2.0 come from its notes. A second run with 1.2.0 caught a leak between two picked questions and ended with a paper students write on; the fixes in 1.3.0 come from its notes.
 - **writing-exam-questions**: Without the skill, both runs wrote exactly 4 questions with no idea inventory and cited exercises or figures in the stems. With the skill, both runs listed 24 ideas with sources, wrote 12 questions with every meta field filled in, kept stems free of citations, and produced a working selection page.
 
 Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its fix log, the rubric and the textbook excerpt are private and not in the repo.
@@ -142,6 +143,19 @@ Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its
 - **Numbers, Not Impressions**: Reviews report counts and tables (letter distribution, points per unit), not "too many B answers"
 
 ## Changelog
+
+### 1.3.0 (2026-12-03)
+
+- **writing-exam-questions**
+  - Asks up front where students write and whether to print a grading copy
+  - The candidate list marks questions that leak into each other; suggested picks include what the instructor asked for and contain no such pair
+  - `--minutes` adds the exam time to the paper
+  - Renumbering leaves bank IDs in 值得考, 誘答迷思 and 驗證
+- **reviewing-exam-papers**
+  - Name and ID line on the printout; with `--answer-space`, answer boxes for choice questions and writing lines after each part
+  - `--answer-key` prints a grading copy: answer key table, then only the answer and grading notes per question
+  - The full review goes to `<paper>-review.md`; the message carries the conclusion and the decisions
+  - Swapping a question means editing the bank and running `--pick` again
 
 ### 1.2.0 (2026-12-03)
 
