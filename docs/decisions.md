@@ -225,3 +225,9 @@ Reason: Checked on the second run's bank: two `--instruction` lines appear after
 Before: `--pick` required `--exam` or `--answers`, so it always wrote a paper. In the verification run the worker computed the suggested picks' shares by hand rather than leave a file that looks like an assembled paper.
 Decision: `--pick` without `--exam` and `--answers` writes nothing and prints the points, shares by category and type, and answer letters. The skill asks for this check on every suggested pick.
 Reason: On the second run's bank, Q004,Q005,Q007,Q010,Q014 prints 40/40/20, 選擇 80%, letters BDAC, the same as the worker's hand count.
+
+## 2026-12-03 — 「不能一起選」also marks duplicates
+
+Before: The column listed only leaking pairs. The instructor's midterm meta also marks pairs that test the same thing (「與 E45 重疊，二選一」), and in the verification run the worker treated 「出一題就好」 as a two-way choice on its own judgment.
+Decision: The column lists leaking candidates by ID and duplicates as 「題號（重複）」; a concept the instructor wants tested once makes its questions duplicates of each other. Suggested picks contain neither.
+Reason: Instructor's midterm meta (question 10) and the verification run of 2026-12-03.
