@@ -2,7 +2,7 @@
 
 Two Claude Code skills that help an instructor write exam questions with AI and check the assembled paper before it is printed. They work for any course; they were developed on a programming languages course.
 
-> **Version 1.1.0** — bundled selection-page generator, a stop for the instructor's selection, and clearer rules for sources, outputs and verification. See [Changelog](#changelog).
+> **Version 1.2.0** — points per question type, printable answer version and writing space, and messages written for a first-time instructor. See [Changelog](#changelog).
 
 ## Why These Skills?
 
@@ -36,8 +36,9 @@ The workflow comes from writing a midterm with AI: two prompts (list the ideas w
 - Writes three times the final number of questions, each with answer, why it is worth testing, recommendation, difficulty, source, the misconception behind each distractor, and verification
 - Writes self-contained stems with no page citations, options of similar length, and answers spread evenly over A–D
 - Runs every program in a question, including the ones behind distractors; when the course's support code is missing, runs against a minimal stand-in written from the text and says so
-- Builds an interactive selection page with its bundled script (keep / drop, filters, live counts, score split and answer-letter distribution against targets) that exports an exam version and an answer version in Markdown; the page is one file that works offline
-- Opens the page as a local file (published as an artifact only on request), then stops: the instructor selects, not Claude
+- Builds an interactive selection page with its bundled script (keep / drop, filters, live counts, score split by points and answer-letter distribution against targets, points per question type) that exports an exam version and an answer version in Markdown; the page is one file that works offline
+- Opens the page as a local file (published as an artifact only on request) with a one-line-per-question list and picks that meet the targets, then stops: the instructor selects, not Claude
+- Writes messages for a first-time instructor: status and next action first, no tool internals
 - Writes the bank, the page and the verification programs to the directory the instructor names, or next to the course materials
 
 Use `/writing-exam-questions` when writing exam, quiz or test questions from course materials, or when building a question bank.
@@ -51,7 +52,7 @@ Use `/writing-exam-questions` when writing exam, quiz or test questions from cou
 - Checks closed-book citations, dangling references ("same as above"), and labels that must not reach the student version
 - Checks scoring: the total, points per blank, points per category against the target, grading notes, and coverage of each course goal
 - Reports a concept-repetition table and a table of questions and points per chapter or lecture, including units in scope with no question
-- Produces a print-ready A4 HTML (and optionally a PDF) with its bundled script once the paper passes
+- Once the paper passes, asks where students write, then produces print-ready A4 HTML and PDF of the exam (optionally with writing lines) and of the answer version, and checks every page
 
 Use `/reviewing-exam-papers` after questions have been assembled into a paper, after each round of edits, and before printing.
 
@@ -127,6 +128,7 @@ flowchart TD
 Both skills were tested with subagents, with and without the skill, following the RED-GREEN-REFACTOR cycle of superpowers:writing-skills:
 
 - **reviewing-exam-papers**: On a 29-question draft with 20 known problems (taken from the instructor's fix log), runs without the skill found 13–14; all three runs with the skill found all 20. Version 2 added two checks; both v2 runs found all 22.
+- **End to end**: one subagent followed both skills while another played a first-time instructor, on chapter 1 of a compilers textbook (5 questions, 50 points). The run reached a reviewed one-page exam PDF and an answer PDF in five exchanges; the fixes in 1.2.0 come from its notes.
 - **writing-exam-questions**: Without the skill, both runs wrote exactly 4 questions with no idea inventory and cited exercises or figures in the stems. With the skill, both runs listed 24 ideas with sources, wrote 12 questions with every meta field filled in, kept stems free of citations, and produced a working selection page.
 
 Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its fix log, the rubric and the textbook excerpt are private and not in the repo.
@@ -140,6 +142,18 @@ Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its
 - **Numbers, Not Impressions**: Reviews report counts and tables (letter distribution, points per unit), not "too many B answers"
 
 ## Changelog
+
+### 1.2.0 (2026-12-03)
+
+- **writing-exam-questions**
+  - Points per question type (`--points 選擇=8,問答=18`) on the selection page and in `--pick`; category and type shares are shares of points
+  - Hands over a short question list and target-matching picks with the selection page
+  - New section on writing messages for the instructor
+  - Long expressions go in code blocks; bank headings pass markdownlint; textbook-only inventories; full verification paths; edits after review go back to the bank
+- **reviewing-exam-papers**
+  - Prints the answer version too; `--answer-space` leaves writing lines; short inline code no longer breaks across lines
+  - Asks where students write before printing, and checks every page after
+  - Review output puts the instructor's decisions right after the conclusion; checks fit small quizzes; partial leaks are recorded
 
 ### 1.1.0 (2026-12-03)
 
