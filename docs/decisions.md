@@ -55,3 +55,9 @@ Reason: A generator gives every bank the same page the instructor already knows,
 Before: The writing skill did not say where the bank, the selection page and the verification programs are written. In the EoC run the instructor had to name the directory.
 Decision: Write them to the directory the instructor names, or else next to the course materials, and list every path at the end.
 Reason: Observed friction in the EoC Ch1 run (the instructor had to add "考題要出在 eoc-test 的目錄").
+
+## 2026-12-03 — Verify with a stand-in when course support code is missing
+
+Before: The skill required running every program but did not say what to do when the course's support code is not available. In the EoC run `utilities.rkt` was not on the machine.
+Decision: Write a minimal stand-in from the text (for EoC: the `Int`, `Prim` and `Program` structs), run against it, and say so in the 驗證 field.
+Reason: Observed in the EoC Ch1 run. Saying so in 驗證 lets the instructor rerun against the real support code.
