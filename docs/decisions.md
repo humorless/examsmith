@@ -40,6 +40,8 @@ Reason: The instructor asked for the tool to be part of the skill. The margin-fi
 
 ## 2026-12-03 — Bundle the print script in the review skill
 
+Superseded by: 2026-12-03 — Ask before printing, check after (the docs/decisions.md record)
+
 Before: The review skill called the toolsmith tool by an absolute path on the instructor's machine (`~/.local/share/toolsmith/tools/bin/exam-md-to-print-html`). Anyone installing the skills from GitHub would not have it.
 Decision: Copy the tool into `skills/reviewing-exam-papers/scripts/exam-md-to-print-html.py` and call it through `python3`. Only the toolsmith marker in the header comment changed. The decisions log it writes to is the exam project's own `docs/decisions.md`.
 Reason: The skills are published for others. The script is one file that uses only the Python standard library and has no machine-specific paths; Chrome is found from `--chrome`, `$CHROME`, the standard macOS locations or PATH. Calling it through `python3` avoids losing the executable bit, which skill installers may not keep.
@@ -115,3 +117,9 @@ Reason: Checked: Python `--pick` and the page export were identical for mixed po
 Before: The print script took only the student version. In the new-teacher run the instructor asked for an answer PDF, and the agent stripped the `>` meta lines with sed before printing.
 Decision: The script renders `> ...` lines as a quote block, so the answer version prints as it is (with `--no-answer-note`). The review skill says so.
 Reason: Checked on the new-teacher answer version: 3 pages, meta in grey quote boxes, no stray `>` at line starts.
+
+## 2026-12-03 — Ask before printing, check after
+
+Before: The print script always added "answers go on the answer sheet" and left no writing space; the instructor found out from the finished PDF. The writing skill said to print once the review passed, the review skill said to print when the instructor asks, and the review skill asked for the flags to be recorded in "the project's docs/decisions.md", which an instructor does not have.
+Decision: Before printing, ask where students write, how many lines to leave, and whether to print the answer version. New `--answer-space LINES` leaves ruled lines after each question in 問答／計算 sections and switches the note to "請直接在本試卷上作答。". After printing, look at every page as an image. Report the paths, page counts and any non-default flags to the instructor instead of writing docs/decisions.md. Both skills now point to this one rule.
+Reason: New-teacher run (2026-12-03): the instructor's third wish was "ask about anything that changes the printout before making the PDF". Checked `--answer-space 10` on the new-teacher paper: the lines continue onto page 2 when page 1 is full.

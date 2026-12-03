@@ -62,16 +62,25 @@ description: Use when an exam paper, quiz or test has been assembled from select
 
 ## 列印版
 
-審查結論是「可以印」，而且老師要列印版時，用這個 skill 附的 `scripts/exam-md-to-print-html.py` 產生（需要 Python 3，只用標準函式庫，不連網路；產生 PDF 時會直接呼叫 Chrome，不經過 shell）：
+審查結論是「可以印」之後，先問老師下列三件事（老師已經說過的不要再問），再產生列印版：
+
+1. 學生在哪裡作答：另發答案卷（預設，卷上會加一條「所有答案請寫在答案卷上」），還是直接寫在試卷上。
+2. 直接寫在試卷上時，問答題、計算題後面要留幾行。
+3. 要不要另外印一份解答版。
+
+用這個 skill 附的 `scripts/exam-md-to-print-html.py` 產生：
 
 ```bash
-python3 <這個 skill 的目錄>/scripts/exam-md-to-print-html.py exam-test.md -o exam-test-print.html --pdf exam-test-print.pdf
+python3 <這個 skill 的目錄>/scripts/exam-md-to-print-html.py exam.md -o exam-print.html --pdf exam-print.pdf
+python3 <這個 skill 的目錄>/scripts/exam-md-to-print-html.py exam-answers.md \
+  -o exam-answers-print.html --pdf exam-answers-print.pdf --no-answer-note
 ```
 
-- 試卷用學生版印。老師要解答版的紙本時，用同一支工具印解答版，加 `--no-answer-note`；題後的 `>` meta 會印成引用框。格式見 `--help`：`# 標題`、`總分 N 分`、`## 作答說明`、`## 選擇` 等大題，每題寫成 `**N.**（P 分）題幹`，選項是連續的 `(A) …` 行。
-- `--pdf` 需要 Google Chrome 或 Chromium；找不到時，只輸出 HTML，請老師用瀏覽器列印。
-- 工具會在 stderr 印出 PDF 的頁數。如果最後一頁只有幾行，先縮小邊界（`--margin`），不夠再縮小字級（`--font-size`），每試一次都記下頁數。
-- 最後用的參數與頁數，記到專案的 `docs/decisions.md`（沒有這個檔就告訴老師）。
+- 直接寫在試卷上時加 `--answer-space 行數`：問答、計算大題的每一題後面會留橫線，作答說明改成「請直接在本試卷上作答」。
+- 試卷用學生版印。解答版用同一支工具印，加 `--no-answer-note`；題後的 `>` meta 會印成引用框。輸入格式見 `--help`：`# 標題`、`總分 N 分`、`## 作答說明`、`## 選擇` 等大題，每題寫成 `**N.**（P 分）題幹`，選項是連續的 `(A) …` 行。
+- 這支工具需要 Python 3，只用標準函式庫，不連網路。`--pdf` 需要 Google Chrome 或 Chromium，工具直接呼叫它，不經過 shell；找不到時只輸出 HTML，請老師用瀏覽器列印。
+- **產生後自己檢查**：把 PDF 每一頁轉成圖片看過（例如 `pdftoppm -png`）。確認程式、AST 與式子沒有在中間斷行，題目沒有被切到兩頁，最後一頁不是只有幾行。最後一頁只有幾行時，先縮小邊界（`--margin`），不夠再縮小字級（`--font-size`），每試一次都看頁數。
+- 告訴老師 PDF 的路徑與頁數。用了非預設的參數時，也告訴老師，方便下次重印。
 
 ## 修改之後
 

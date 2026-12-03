@@ -17,8 +17,8 @@ PROG = "exam-md-to-print-html"
 HELP = """usage: exam-md-to-print-html INPUT.md [-o OUTPUT.html] [--pdf OUTPUT.pdf] [options]
 
 Use this to turn an exam paper written in Markdown into a paper-saving,
-print-ready A4 HTML page (and optionally a PDF): no writing space (answers go
-on a separate answer sheet), question number + points in a left gutter,
+print-ready A4 HTML page (and optionally a PDF): no writing space by default
+(answers go on a separate answer sheet; see --answer-space), question number + points in a left gutter,
 multiple-choice options packed into 4, 2 or 1 columns by the widest option,
 10pt type, tight spacing, two-column instructions. One step, no intermediate
 HTML.
@@ -60,6 +60,10 @@ options:
   --answer-note TEXT    bullet inserted after the first instruction bullet
                         (default "所有答案請寫在答案卷上，本試題卷上的空格僅為示意。")
   --no-answer-note      do not insert that bullet
+  --answer-space LINES  leave LINES ruled writing lines after each question in
+                        the 問答 / 計算 sections, for students who answer on the
+                        paper itself; the default note then becomes
+                        "請直接在本試卷上作答。"
   -h, --help            show this help
 
 Side effects: reads INPUT; writes only the -o and --pdf files you name
@@ -95,6 +99,8 @@ ol.opts.c1{grid-template-columns:1fr}
 ol.opts.c2{grid-template-columns:repeat(2,1fr)}
 ol.opts.c4{grid-template-columns:repeat(4,auto);justify-content:start;column-gap:3.2em}
 .q.long p{margin-bottom:.25em}
+.space{margin:.3em 0 .2em}
+.ln{height:1.8em;border-bottom:.6pt solid #999;break-inside:avoid}
 blockquote{margin:.15em 0 .25em;padding-left:.6em;border-left:2px solid #999;color:#333;font-size:.92em}
 @media print{body{margin:0;max-width:none;padding:0}}
 """
@@ -248,7 +254,7 @@ def track_fence(s, in_fence):
     return in_fence
 
 
-def convert(md, long_points, answer_note, font_size="10pt", margin="12mm 14mm"):
+def convert(md, long_points, answer_note, font_size="10pt", margin="12mm 14mm", answer_space=0):
     lines = md.replace("\r\n", "\n").split("\n")
     title = None
     pre = []
@@ -322,7 +328,10 @@ def convert(md, long_points, answer_note, font_size="10pt", margin="12mm 14mm"):
             count += 1
             cls = "q long" if (last or float(pts) >= long_points) else "q"
             body += '<section class="%s"><div class="num">%s.（%s 分）</div>' % (cls, num, pts)
-            body += render_body(ql, "question %s" % num) + "</section>"
+            body += render_body(ql, "question %s" % num)
+            if answer_space and re.search(r"問答|計算", name):
+                body += '<div class="space">' + '<div class="ln"></div>' * answer_space + "</div>"
+            body += "</section>"
     if count == 0:
         die("no questions found. Each question must start with a line like '**1.**（3 分）stem text'.")
 
@@ -386,6 +395,8 @@ def main(argv):
     font_size = "10pt"
     margin = "12mm 14mm"
     answer_note = "所有答案請寫在答案卷上，本試題卷上的空格僅為示意。"
+    note_given = False
+    answer_space = 0
     it = iter(argv)
     for a in it:
         def val():
@@ -418,8 +429,16 @@ def main(argv):
                 die("--margin wants 1-4 CSS lengths like \"10mm 12mm\", got %r." % margin, 1)
         elif a == "--answer-note":
             answer_note = val()
+            note_given = True
         elif a == "--no-answer-note":
             answer_note = None
+            note_given = True
+        elif a == "--answer-space":
+            v = val()
+            try:
+                answer_space = int(v)
+            except ValueError:
+                die("--answer-space wants a whole number of lines, got %r." % v, 1)
         elif a.startswith("-") and a != "-":
             die("unknown option %s. See --help." % a, 1)
         elif inp is None:
@@ -432,7 +451,9 @@ def main(argv):
         md = sys.stdin.read() if inp == "-" else open(inp, encoding="utf-8").read()
     except OSError as e:
         die("cannot read %s: %s" % (inp, e.strerror))
-    doc, count = convert(md, long_points, answer_note, font_size, margin)
+    if answer_space and not note_given:
+        answer_note = "請直接在本試卷上作答。"
+    doc, count = convert(md, long_points, answer_note, font_size, margin, answer_space)
     if out:
         with open(out, "w", encoding="utf-8") as f:
             f.write(doc)
