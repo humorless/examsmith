@@ -60,6 +60,7 @@ options:
   --answer-note TEXT    bullet inserted after the first instruction bullet
                         (default "所有答案請寫在答案卷上，本試題卷上的空格僅為示意。")
   --no-answer-note      do not insert that bullet
+  --no-name-field       leave out the 姓名 / 學號 line under the title
   --answer-space LINES  leave LINES ruled writing lines after each question in
                         the 問答 / 計算 sections, for students who answer on the
                         paper itself; the default note then becomes
@@ -80,6 +81,8 @@ CSS = """
 body{font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:10pt;max-width:52em;margin:1.5em auto;padding:0 1em;line-height:1.45;color:#000}
 header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1.5px solid #000;padding-bottom:.2em}
 h1{font-size:1.35em;margin:0}
+.who{margin:.45em 0 .1em;text-align:right}
+.who .blank{display:inline-block;width:9em;border-bottom:.6pt solid #000;margin:0 1.5em 0 .3em}
 .total{margin:0;font-weight:700}
 .instr{margin:.5em 0 .3em;font-size:.92em}
 .instr h2{display:none}
@@ -257,7 +260,8 @@ def track_fence(s, in_fence):
     return in_fence
 
 
-def convert(md, long_points, answer_note, font_size="10pt", margin="12mm 14mm", answer_space=0):
+def convert(md, long_points, answer_note, font_size="10pt", margin="12mm 14mm", answer_space=0,
+            name_field=True):
     lines = md.replace("\r\n", "\n").split("\n")
     title = None
     pre = []
@@ -291,7 +295,10 @@ def convert(md, long_points, answer_note, font_size="10pt", margin="12mm 14mm", 
     body = "<header><h1>%s</h1>" % inline(title)
     if total:
         body += '<p class="total">%s</p>' % inline(total)
-    body += "</header>" + "".join(extra)
+    body += "</header>"
+    if name_field:
+        body += '<p class="who">姓名：<span class="blank"></span>學號：<span class="blank"></span></p>'
+    body += "".join(extra)
 
     qsections = []
     for name, sl in sections:
@@ -400,6 +407,7 @@ def main(argv):
     answer_note = "所有答案請寫在答案卷上，本試題卷上的空格僅為示意。"
     note_given = False
     answer_space = 0
+    name_field = True
     it = iter(argv)
     for a in it:
         def val():
@@ -436,6 +444,8 @@ def main(argv):
         elif a == "--no-answer-note":
             answer_note = None
             note_given = True
+        elif a == "--no-name-field":
+            name_field = False
         elif a == "--answer-space":
             v = val()
             try:
@@ -456,7 +466,7 @@ def main(argv):
         die("cannot read %s: %s" % (inp, e.strerror))
     if answer_space and not note_given:
         answer_note = "請直接在本試卷上作答。"
-    doc, count = convert(md, long_points, answer_note, font_size, margin, answer_space)
+    doc, count = convert(md, long_points, answer_note, font_size, margin, answer_space, name_field)
     if out:
         with open(out, "w", encoding="utf-8") as f:
             f.write(doc)

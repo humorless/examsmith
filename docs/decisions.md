@@ -159,3 +159,9 @@ Reason: Worker notes from the new-teacher run (2026-12-03). The generator reads 
 Before: The export rewrote every Qnnn in the answer version to 「第 N 題」, including the 驗證 field. In the second new-teacher run the verification script printed bank IDs, so the answer version no longer matched it.
 Decision: Rewrite references only in the stem, 答案 and 評分建議 (the parts that talk about the paper); keep bank IDs in 值得考, 誘答迷思 and 驗證. Same rule in the page script and in `--pick`.
 Reason: Checked on a synthetic bank with a Qnnn reference in both 評分建議 and 驗證: grading says 「第 2 題」, verification keeps Q001, and the page export equals `--pick`.
+
+## 2026-12-03 — Exam time and a name line on the paper
+
+Before: The exported paper had no exam time, and the printout had no place for the student's name and ID. The second new-teacher run listed both under "not ready to print".
+Decision: The generator takes `--minutes N` (page and `--pick`) and adds 「考試時間 N 分鐘。」 to the instructions. The print script puts a 姓名／學號 line under the title by default; `--no-name-field` leaves it out.
+Reason: Checked on the second run's bank: the page export equals `--pick` with `--minutes 30`, and the header shows the time and the name line.
