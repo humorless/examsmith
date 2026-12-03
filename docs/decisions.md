@@ -123,3 +123,9 @@ Reason: Checked on the new-teacher answer version: 3 pages, meta in grey quote b
 Before: The print script always added "answers go on the answer sheet" and left no writing space; the instructor found out from the finished PDF. The writing skill said to print once the review passed, the review skill said to print when the instructor asks, and the review skill asked for the flags to be recorded in "the project's docs/decisions.md", which an instructor does not have.
 Decision: Before printing, ask where students write, how many lines to leave, and whether to print the answer version. New `--answer-space LINES` leaves ruled lines after each question in 問答／計算 sections and switches the note to "請直接在本試卷上作答。". After printing, look at every page as an image. Report the paths, page counts and any non-default flags to the instructor instead of writing docs/decisions.md. Both skills now point to this one rule.
 Reason: New-teacher run (2026-12-03): the instructor's third wish was "ask about anything that changes the printout before making the PDF". Checked `--answer-space 10` on the new-teacher paper: the lines continue onto page 2 when page 1 is full.
+
+## 2026-12-03 — Do not break short inline code in print
+
+Before: Inline code could wrap at any space. In the new-teacher PDF `(- 10 (- 3))` broke after `(-`, and a long call broke inside its closing parentheses, which is risky on a paper about ASTs.
+Decision: The print script keeps inline code up to 36 display columns on one line (`white-space: nowrap`); longer inline code may still wrap at spaces. The writing skill asks for programs, ASTs and expressions longer than about 36 characters to go in a code block.
+Reason: Re-rendered the new-teacher paper: `(- 10 (- 3))` stays whole and the paper is still 1 page. 36 columns fit the question column at 10pt with room to spare.

@@ -93,6 +93,7 @@ h2{font-size:1.05em;margin:.9em 0 .3em;padding:.1em 0;border-bottom:1px solid #6
 pre{border:1px solid #ccc;border-radius:3px;padding:.25em .6em;margin:.2em 0 .3em;font-size:.86em;line-height:1.35;white-space:pre-wrap;break-inside:avoid}
 code{font-family:Menlo,Consolas,monospace;font-size:.92em}
 pre code{font-size:1em}
+code.nb{white-space:nowrap}
 ol.opts{margin:.1em 0 0;padding-left:1.8em;display:grid;column-gap:1.6em;row-gap:.05em}
 ol.opts li{margin:0;padding-left:.15em}
 ol.opts.c1{grid-template-columns:1fr}
@@ -137,7 +138,9 @@ def inline(text):
             code = parts[i + 2]
             if code.startswith(" ") and code.endswith(" ") and code.strip():
                 code = code[1:-1]
-            out.append("<code>" + esc(code) + "</code>")
+            # Keep short code (an AST, an expression) on one line; long code may wrap at spaces.
+            nb = ' class="nb"' if width(esc(code)) <= 36 else ""
+            out.append("<code%s>" % nb + esc(code) + "</code>")
         i += 3
     return "".join(out)
 
