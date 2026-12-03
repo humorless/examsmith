@@ -2,7 +2,7 @@
 
 Two Claude Code skills that help an instructor write exam questions with AI and check the assembled paper before it is printed. They work for any course; they were developed on a programming languages course.
 
-> **Version 1.4.0** — question-writing rules taken from a real midterm (distractors that don't give themselves away, application questions, grading notes for fill-ins, answer conventions), and a dry run for picks. See [Changelog](#changelog).
+> **Version 1.5.0** — the review goes back to the selection: when a problem comes from the picks, it offers to swap in unselected bank questions or edit the questions. See [Changelog](#changelog).
 
 ## Why These Skills?
 
@@ -53,6 +53,7 @@ Use `/writing-exam-questions` when writing exam, quiz or test questions from cou
 - Checks scoring: the total, points per blank, points per category against the target, grading notes, and coverage of each course goal
 - Reports a concept-repetition table and a table of questions and points per chapter or lecture, including units in scope with no question
 - Once the paper passes, produces print-ready A4 HTML and PDF of the exam (name line; answer boxes and per-part writing lines when students write on the paper) and a grading copy with an answer key, and checks every page
+- Traces each problem back to the selection; when swapping or rewriting a few questions would fix it, offers to pick replacements from the unselected bank questions (checked for leaks, with the new shares computed) or to edit the questions
 - Saves the full review to a file and tells the instructor only the conclusion and the decisions to make
 
 Use `/reviewing-exam-papers` after questions have been assembled into a paper, after each round of edits, and before printing.
@@ -120,7 +121,7 @@ flowchart TD
 
 1. Use `/writing-exam-questions`: confirm the idea inventory it lists, then let it build the bank and the selection page
 2. Keep or drop questions on the selection page (`select.html`), set the points per question and the total, then copy the exam and answer versions back into the chat, or just reply with the IDs you kept
-3. Claude saves the exam and answer versions as files and goes on to `/reviewing-exam-papers` with the answer version (in a new chat, run it yourself and give it the two file paths)
+3. Claude saves the exam and answer versions as files and goes on to `/reviewing-exam-papers` with the answer version and the bank (in a new chat, run it yourself and give it the three file paths)
 4. Read the conclusion and decisions in the chat (the full report is saved as `<paper>-review.md`), fix what it reports, and run the review again from step 1, not just on the edited questions
 5. Once the review says the paper is ready, make the print version from the exam version (the student version, without answers) and a grading copy with an answer key from the answer version
 
@@ -143,6 +144,16 @@ Scenarios and results are in [`tests/`](./tests/results.md). The exam draft, its
 - **Numbers, Not Impressions**: Reviews report counts and tables (letter distribution, points per unit), not "too many B answers"
 
 ## Changelog
+
+### 1.5.0 (2026-12-03)
+
+- **reviewing-exam-papers**
+  - Step 10, back to the selection: selection-related problems (coverage gaps, concentration, leaks, duplicates, lopsided letters or difficulty) become a decision: swap from the bank, edit, or keep
+  - Takes the bank as input; checks that the answer conventions are printed
+  - Longest-option ties count as fractions
+- **writing-exam-questions**
+  - The correct option must not tie for longest
+  - A question leaked by most other candidates is rewritten or dropped
 
 ### 1.4.0 (2026-12-03)
 
